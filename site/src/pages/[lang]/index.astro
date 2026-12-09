@@ -298,7 +298,9 @@ const config = { lang, locale: langInfo(lang).locale, embed: embedSrc, embedPath
     state.page = e.page
     if (surahJumpPending) surahJumpPending = false
     else state.surah = null
-    $<HTMLInputElement>('#page').value = String(e.page)
+    // لا نكتب فوق رقم يكتبه الزائر الآن
+    const pageInput = $<HTMLInputElement>('#page')
+    if (document.activeElement !== pageInput) pageInput.value = String(e.page)
     $('#stPage').textContent = `${S['stage.page']} ${num.format(e.page)}`
     const names = e.surahs.map(s => (['ar', 'ur', 'ku'].includes(config.lang) ? s.ar : s.en)).join(' · ')
     $('#stSurah').textContent = [names, e.juz ? `${S['stage.juz']} ${num.format(e.juz)}` : ''].filter(Boolean).join(' — ')

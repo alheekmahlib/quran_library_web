@@ -1,5 +1,5 @@
 // إعدادات الموقع العامة. الإصدار يكتبه سكربت المزامنة (scripts/sync-package.mjs) — لا تعدّله يدويًا.
-export const LIBRARY_VERSION = '5.0.1'
+export const LIBRARY_VERSION = '5.2.0'
 
 export const EMBED_PATH = `/embed/v${LIBRARY_VERSION}/`
 

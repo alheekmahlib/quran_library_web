@@ -42,13 +42,10 @@ class _EmbedAppState extends State<EmbedApp> {
   void initState() {
     super.initState();
     web.window.addEventListener('message', _onMessage.toJS);
-    final mode = _query['mode'];
+    if (_query['tajweed'] != null) {
+      QuranLibrary().setTajweedEnabled(_query['tajweed'] == '1');
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mode != null) _setMode(mode);
-      if (_query['tajweed'] != null) {
-        QuranCtrl.instance.state.isTajweedEnabled.value =
-            _query['tajweed'] == '1';
-      }
       _send({'type': 'ready', 'v': 1, 'page': startPage});
     });
   }
@@ -84,8 +81,7 @@ class _EmbedAppState extends State<EmbedApp> {
       case 'setMode':
         _setMode(msg['mode'] as String);
       case 'setTajweed':
-        QuranCtrl.instance.state.isTajweedEnabled.value = msg['value'] == true;
-        QuranCtrl.instance.update();
+        QuranLibrary().setTajweedEnabled(msg['value'] == true);
       case 'highlight':
         _rebuild(() => highlights = List<String>.from(msg['ranges'] as List));
       case 'playAyah':
@@ -95,8 +91,7 @@ class _EmbedAppState extends State<EmbedApp> {
     }
   }
 
-  // playSingleAyah: false على الويب يبني قائمة بكل آيات السورة دفعة واحدة
-  // (286 مصدرًا للبقرة) فتتجمّد الصفحة في 5.0.1؛ نشغّل آية واحدة.
+  // يشغّل من الآية ويتابع السورة (المكتبة تبني القائمة تدريجيًا منذ 5.2.0)
   void _play(int surah, int ayah) {
     final ctx = _navKey.currentContext;
     if (ctx == null) return;
@@ -105,15 +100,19 @@ class _EmbedAppState extends State<EmbedApp> {
     QuranLibrary().playAyah(
       context: ctx,
       currentAyahUniqueNumber: uq,
-      playSingleAyah: true,
+      playSingleAyah: false,
       isDarkMode: dark,
     );
   }
 
+  static QuranDisplayMode? _modeNamed(String? name) =>
+      QuranDisplayMode.values.where((m) => m.name == name).firstOrNull;
+
+  /// وضع العرض من الرابط: يتقدّم على المحفوظ دون أن يُحفظ
+  final QuranDisplayMode? _initialMode = _modeNamed(_query['mode']);
+
   void _setMode(String name) {
-    final mode = QuranDisplayMode.values
-        .where((m) => m.name == name)
-        .firstOrNull;
+    final mode = _modeNamed(name);
     if (mode != null) QuranCtrl.instance.setDisplayMode(mode);
   }
 
@@ -124,19 +123,11 @@ class _EmbedAppState extends State<EmbedApp> {
 
   void _rebuild(VoidCallback change) {
     _restorePage = currentPage;
-    // المكتبة تقرأ primaryFocus.context.widget بعد كل إطار؛ إن بقي التركيز على عنصر من
-    // الشاشة القديمة رُمي Null check. فننقل التركيز إلى عقدة ثابتة فوق الشاشة، وننتظر
-    // إطارًا حتى يُطبَّق النقل، ثم نعيد البناء.
-    _stableFocus.requestFocus();
     _lastSent = null;
-    WidgetsBinding.instance.endOfFrame.then((_) {
-      if (!mounted) return;
-      setState(() {
-        change();
-        generation++;
-      });
+    setState(() {
+      change();
+      generation++;
     });
-    WidgetsBinding.instance.scheduleFrame();
     // الشاشة الجديدة تبدأ من أول المصحف، فنعيدها إلى الصفحة التي كان عليها القارئ
     Future.delayed(const Duration(milliseconds: 350), () {
       final page = _restorePage;
@@ -175,10 +166,6 @@ class _EmbedAppState extends State<EmbedApp> {
   }
 
   final _navKey = GlobalKey<NavigatorState>();
-  final _stableFocus = FocusNode(
-    debugLabel: 'embed-stable',
-    skipTraversal: true,
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -204,40 +191,38 @@ class _EmbedAppState extends State<EmbedApp> {
       ),
       home: Scaffold(
         body: Builder(
-          builder: (context) => Focus(
-            focusNode: _stableFocus,
-            child: KeyedSubtree(
-              key: ValueKey(generation),
-              child: highlights.isNotEmpty
-                  ? QuranPagesScreen(
-                      parentContext: context,
-                      isDark: dark,
-                      appLanguageCode: lang,
-                      startPage: 1,
-                      endPage: 604,
-                      highlightedRangesText: highlights,
-                      useDefaultAppBar: !page,
-                      isShowAudioSlider: !page,
-                      onPageChanged: _onPage,
-                    )
-                  : QuranLibraryScreen(
-                      parentContext: context,
-                      isDark: dark,
-                      appLanguageCode: lang,
-                      useDefaultAppBar: !page,
-                      isShowTabBar: !page,
-                      isShowAudioSlider: !page,
-                      isShowDisplayModeBar: !page,
-                      onPageChanged: _onPage,
-                      onAyahLongPress: (details, ayah) => _send({
-                        'type': 'ayah',
-                        'surah': ayah.surahNumber,
-                        'ayah': ayah.ayahNumber,
-                        'page': ayah.page,
-                        'text': ayah.ayaTextEmlaey,
-                      }),
-                    ),
-            ),
+          builder: (context) => KeyedSubtree(
+            key: ValueKey(generation),
+            child: highlights.isNotEmpty
+                ? QuranPagesScreen(
+                    parentContext: context,
+                    isDark: dark,
+                    appLanguageCode: lang,
+                    startPage: 1,
+                    endPage: 604,
+                    highlightedRangesText: highlights,
+                    useDefaultAppBar: !page,
+                    isShowAudioSlider: !page,
+                    onPageChanged: _onPage,
+                  )
+                : QuranLibraryScreen(
+                    parentContext: context,
+                    isDark: dark,
+                    appLanguageCode: lang,
+                    useDefaultAppBar: !page,
+                    isShowTabBar: !page,
+                    isShowAudioSlider: !page,
+                    isShowDisplayModeBar: !page,
+                    initialDisplayMode: _initialMode,
+                    onPageChanged: _onPage,
+                    onAyahLongPress: (details, ayah) => _send({
+                      'type': 'ayah',
+                      'surah': ayah.surahNumber,
+                      'ayah': ayah.ayahNumber,
+                      'page': ayah.page,
+                      'text': ayah.ayaTextEmlaey,
+                    }),
+                  ),
           ),
         ),
       ),

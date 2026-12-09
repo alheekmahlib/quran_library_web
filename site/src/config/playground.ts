@@ -120,18 +120,18 @@ export function generateCode(state: PlaygroundState, comments: CodeComments): Ge
   const widget: CodeLine[] = []
   const after: CodeLine[] = []
 
-  if (state.mode !== 'defaultMode') {
-    setup.push({ key: 'mode', html: `QuranCtrl.instance.setDisplayMode(QuranDisplayMode.${n(state.mode)});` })
-  }
   if (state.tajweed) {
     setup.push({ key: 'tajweed', html: c(comments.tajweed) })
-    setup.push({ key: 'tajweed', html: `QuranCtrl.instance.state.isTajweedEnabled.value = ${k('true')};` })
+    setup.push({ key: 'tajweed', html: `QuranLibrary().setTajweedEnabled(${k('true')});` })
   }
 
   widget.push({ html: `${pages ? 'QuranPagesScreen' : 'QuranLibraryScreen'}(` })
   widget.push({ html: '  parentContext: context,' })
   if (state.dark) widget.push({ key: 'dark', html: `  isDark: ${k('true')},` })
   widget.push({ key: 'libLang', html: `  appLanguageCode: ${s(`'${state.libLang}'`)},` })
+  if (!pages && state.mode !== 'defaultMode') {
+    widget.push({ key: 'mode', html: `  initialDisplayMode: QuranDisplayMode.${n(state.mode)},` })
+  }
   if (pages) {
     widget.push({ key: 'highlight', html: `  startPage: ${n(1)},` })
     widget.push({ key: 'highlight', html: `  endPage: ${n(604)},` })
@@ -162,7 +162,7 @@ export function generateCode(state: PlaygroundState, comments: CodeComments): Ge
     after.push({ key: 'play', html: `  ${k('await')} QuranLibrary().playAyah(` })
     after.push({ key: 'play', html: '    context: context,' })
     after.push({ key: 'play', html: '    currentAyahUniqueNumber: ayahId,' })
-    after.push({ key: 'play', html: `    playSingleAyah: ${k('true')},` })
+    after.push({ key: 'play', html: `    playSingleAyah: ${k('false')},` })
     after.push({ key: 'play', html: '  );' })
     after.push({ key: 'play', html: '}' })
   }

@@ -28,7 +28,7 @@ test.describe('المختبر', () => {
     await expect(code).toContainText('QuranDisplayMode.dualPage')
 
     await page.locator('#tajweed').check({ force: true })
-    await expect(code).toContainText('isTajweedEnabled.value = true')
+    await expect(code).toContainText('setTajweedEnabled(true)')
 
     await page.locator('#chrome').uncheck({ force: true })
     await expect(code).toContainText('useDefaultAppBar: false')

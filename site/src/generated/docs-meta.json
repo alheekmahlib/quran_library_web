@@ -1,283 +1,306 @@
 {
-  "version": "5.0.1",
-  "source": "https://pub.dev/packages/quran_library/versions/5.0.1",
+  "version": "5.2.0",
+  "source": "https://pub.dev/packages/quran_library/versions/5.2.0",
   "sections": [
     {
-      "slug": "getting-started",
-      "title": "Getting started",
-      "anchor": "getting-started",
+      "slug": "requirements",
+      "title": "Requirements",
+      "anchor": "requirements",
       "order": 1
     },
     {
-      "slug": "usage-example",
-      "title": "Usage Example",
-      "anchor": "usage-example",
+      "slug": "installation",
+      "title": "Installation",
+      "anchor": "installation",
       "order": 2
     },
     {
-      "slug": "utils",
-      "title": "Utils",
-      "anchor": "utils",
+      "slug": "platform-setup",
+      "title": "Platform Setup",
+      "anchor": "platform-setup",
       "order": 3
+    },
+    {
+      "slug": "initialization",
+      "title": "Initialization",
+      "anchor": "initialization",
+      "order": 4
+    },
+    {
+      "slug": "screens-widgets",
+      "title": "Screens & Widgets",
+      "anchor": "screens--widgets",
+      "order": 5
+    },
+    {
+      "slug": "display-modes",
+      "title": "Display Modes",
+      "anchor": "display-modes",
+      "order": 6
+    },
+    {
+      "slug": "auto-scroll",
+      "title": "Auto-Scroll",
+      "anchor": "auto-scroll",
+      "order": 7
+    },
+    {
+      "slug": "navigation",
+      "title": "Navigation",
+      "anchor": "navigation",
+      "order": 8
+    },
+    {
+      "slug": "quran-data",
+      "title": "Qur'an Data",
+      "anchor": "quran-data",
+      "order": 9
+    },
+    {
+      "slug": "search",
+      "title": "Search",
+      "anchor": "search",
+      "order": 10
+    },
+    {
+      "slug": "bookmarks",
+      "title": "Bookmarks",
+      "anchor": "bookmarks",
+      "order": 11
+    },
+    {
+      "slug": "tafsir-translation",
+      "title": "Tafsir & Translation",
+      "anchor": "tafsir--translation",
+      "order": 12
+    },
+    {
+      "slug": "word-info",
+      "title": "Word Info",
+      "anchor": "word-info",
+      "order": 13
     },
     {
       "slug": "word-audio-word-by-word",
       "title": "Word Audio (Word-by-Word)",
       "anchor": "word-audio-word-by-word",
-      "order": 4
+      "order": 14
     },
     {
-      "slug": "fonts-download",
-      "title": "Fonts Download",
-      "anchor": "fonts-download",
-      "order": 5
-    },
-    {
-      "slug": "tafsir",
-      "title": "Tafsir",
-      "anchor": "tafsir",
-      "order": 6
+      "slug": "tajweed-ayah-level",
+      "title": "Tajweed (Ayah-Level)",
+      "anchor": "tajweed-ayah-level",
+      "order": 15
     },
     {
       "slug": "audio-playback",
       "title": "Audio Playback",
       "anchor": "audio-playback",
-      "order": 7
+      "order": 16
     },
     {
-      "slug": "ai-recitation-checking",
-      "title": "AI Recitation Checking (التسميع)",
-      "anchor": "ai-recitation-checking-التسميع",
-      "order": 8
+      "slug": "fonts-text-styles",
+      "title": "Fonts & Text Styles",
+      "anchor": "fonts--text-styles",
+      "order": 17
+    },
+    {
+      "slug": "theming-styles",
+      "title": "Theming & Styles",
+      "anchor": "theming--styles",
+      "order": 18
+    },
+    {
+      "slug": "ai-recitation-checking-tasmee",
+      "title": "AI Recitation Checking (Tasmee)",
+      "anchor": "ai-recitation-checking-tasmee",
+      "order": 19
+    },
+    {
+      "slug": "advanced",
+      "title": "Advanced",
+      "anchor": "advanced",
+      "order": 20
+    },
+    {
+      "slug": "troubleshooting",
+      "title": "Troubleshooting",
+      "anchor": "troubleshooting",
+      "order": 21
     },
     {
       "slug": "sources",
       "title": "Sources",
       "anchor": "sources",
-      "order": 9
+      "order": 22
     },
     {
       "slug": "license",
       "title": "License",
       "anchor": "license",
-      "order": 10
+      "order": 23
     }
   ],
   "headings": [
     {
       "id": "android",
       "text": "Android",
-      "page": "getting-started"
+      "page": "platform-setup"
     },
     {
       "id": "ios",
       "text": "iOS",
-      "page": "getting-started"
+      "page": "platform-setup"
     },
     {
-      "id": "basic-quran-screen",
-      "text": "Basic Quran Screen",
-      "page": "usage-example"
+      "id": "macos",
+      "text": "macOS",
+      "page": "platform-setup"
     },
     {
-      "id": "or-give-it-some-options",
-      "text": "or give it some options:",
-      "page": "usage-example"
+      "id": "web",
+      "text": "Web",
+      "page": "platform-setup"
     },
     {
-      "id": "individual-surah-display",
-      "text": "Individual Surah Display",
-      "page": "usage-example"
+      "id": "windows--linux",
+      "text": "Windows / Linux",
+      "page": "platform-setup"
     },
     {
-      "id": "single-ayah-display",
-      "text": "Single Ayah Display",
-      "page": "usage-example"
+      "id": "quranlibraryscreen--the-full-mushaf",
+      "text": "QuranLibraryScreen — the full Mushaf",
+      "page": "screens-widgets"
     },
     {
-      "id": "partial-pages-single-or-range--highlighting",
-      "text": "Partial Pages (single or range) + Highlighting",
-      "page": "usage-example"
+      "id": "common-parameters",
+      "text": "Common parameters",
+      "page": "screens-widgets"
     },
     {
-      "id": "using-getsingleayah-in-a-list",
-      "text": "Using GetSingleAyah in a list:",
-      "page": "usage-example"
+      "id": "callbacks",
+      "text": "Callbacks",
+      "page": "screens-widgets"
     },
     {
-      "id": "the-package-provides-a-lot-of-utils-like",
-      "text": "The package provides a lot of utils like:",
-      "page": "utils"
+      "id": "fully-customized-example",
+      "text": "Fully customized example",
+      "page": "screens-widgets"
     },
     {
-      "id": "getting-all-qurans-jozzs-hizbs-and-surahs",
-      "text": "Getting all Quran's Jozzs, Hizbs, and Surahs",
-      "page": "utils"
+      "id": "quranpagesscreen--one-page-or-a-range",
+      "text": "QuranPagesScreen — one page or a range",
+      "page": "screens-widgets"
     },
     {
-      "id": "to-jump-between-pages-surahs-or-hizbs-you-can-use",
-      "text": "to jump between pages, Surahs or Hizbs you can use:",
-      "page": "utils"
+      "id": "programmatic-highlighting",
+      "text": "Programmatic highlighting",
+      "page": "screens-widgets"
     },
     {
-      "id": "adding-setting-removing-getting-and-navigating-to-bookmarks",
-      "text": "Adding, setting, removing, getting and navigating to bookmarks:",
-      "page": "utils"
+      "id": "surahdisplayscreen--a-single-surah",
+      "text": "SurahDisplayScreen — a single surah",
+      "page": "screens-widgets"
     },
     {
-      "id": "searching-for-any-ayah",
-      "text": "searching for any Ayah",
-      "page": "utils"
+      "id": "getsingleayah--a-single-ayah",
+      "text": "GetSingleAyah — a single ayah",
+      "page": "screens-widgets"
     },
     {
-      "id": "word-info-recitations--tasreef--eerab",
-      "text": "Word Info (Recitations / Tasreef / Eerab)",
-      "page": "utils"
+      "id": "surahaudioscreen--surah-player",
+      "text": "SurahAudioScreen — surah player",
+      "page": "screens-widgets"
     },
     {
-      "id": "enable-word-audio-playback-to-hear-individual-words-or-all-words-of-an-ayah-sequentially",
-      "text": "Enable word audio playback to hear individual words or all words of an ayah sequentially.",
-      "page": "word-audio-word-by-word"
-    },
-    {
-      "id": "play-a-single-word",
-      "text": "Play a Single Word",
-      "page": "word-audio-word-by-word"
-    },
-    {
-      "id": "play-all-words-of-an-ayah",
-      "text": "Play All Words of an Ayah",
-      "page": "word-audio-word-by-word"
-    },
-    {
-      "id": "stop--state",
-      "text": "Stop & State",
-      "page": "word-audio-word-by-word"
-    },
-    {
-      "id": "to-download-quran-fonts-you-have-two-options",
-      "text": "To download Quran fonts, you have two options:",
-      "page": "fonts-download"
-    },
-    {
-      "id": "as-for-using-the-default-dialog-you-can-modify-the-style-in-it",
-      "text": "As for using the default dialog, you can modify the style in it.",
-      "page": "fonts-download"
-    },
-    {
-      "id": "or-you-can-create-your-own-design-using-all-the-functions-for-downloading-fonts",
-      "text": "Or you can create your own design using all the functions for downloading fonts.",
-      "page": "fonts-download"
-    },
-    {
-      "id": "macos-needs-you-to-request-a-specific-entitlement-in-order-to-access-the-network",
-      "text": "macOS needs you to request a specific entitlement in order to access the network.",
-      "page": "fonts-download"
-    },
-    {
-      "id": "to-do-that-open-macosrunnerdebugprofileentitlements-and-add-the-following-key-value-pair",
-      "text": "To do that: open macos/Runner/DebugProfile.entitlements and add the following key-value pair.",
-      "page": "fonts-download"
-    },
-    {
-      "id": "usage-example",
-      "text": "Usage Example",
-      "page": "tafsir"
-    },
-    {
-      "id": "this-section-provides-comprehensive-capabilities-for-audio-playback-of-the-holy-quran-with-background-playback-support-and-advanced-audio-file-management",
-      "text": "This section provides comprehensive capabilities for audio playback of the Holy Quran with background playback support and advanced audio file management.",
+      "id": "ayah-playback",
+      "text": "Ayah playback",
       "page": "audio-playback"
     },
     {
-      "id": "verse-audio-playback",
-      "text": "Verse Audio Playback",
+      "id": "surah-playback",
+      "text": "Surah playback",
       "page": "audio-playback"
     },
     {
-      "id": "surah-audio-playback",
-      "text": "Surah Audio Playback",
+      "id": "offline-downloads",
+      "text": "Offline downloads",
       "page": "audio-playback"
     },
     {
-      "id": "download-management",
-      "text": "Download Management",
+      "id": "resume",
+      "text": "Resume",
       "page": "audio-playback"
     },
     {
-      "id": "position-control--resume",
-      "text": "Position Control & Resume",
+      "id": "reciters",
+      "text": "Reciters",
       "page": "audio-playback"
     },
     {
-      "id": "complete-audio-example",
-      "text": "Complete Audio Example",
+      "id": "notification-icon",
+      "text": "Notification icon",
       "page": "audio-playback"
     },
     {
-      "id": "you-can-also-use-the-default-quran-font-or-naskh-font",
-      "text": "You can also use the default Quran font or Naskh font",
+      "id": "audio-styles",
+      "text": "Audio styles",
       "page": "audio-playback"
     },
     {
-      "id": "programmatic-control-tasmeectrl",
-      "text": "Programmatic Control (TasmeeCtrl)",
-      "page": "ai-recitation-checking"
+      "id": "complete-example",
+      "text": "Complete example",
+      "page": "audio-playback"
     },
     {
-      "id": "toggle-tasmee-mode",
-      "text": "Toggle Tasmee Mode",
-      "page": "ai-recitation-checking"
+      "id": "engines",
+      "text": "Engines",
+      "page": "ai-recitation-checking-tasmee"
     },
     {
-      "id": "record--evaluate",
-      "text": "Record & Evaluate",
-      "page": "ai-recitation-checking"
-    },
-    {
-      "id": "peek-at-the-page--state",
-      "text": "Peek at the Page & State",
-      "page": "ai-recitation-checking"
-    },
-    {
-      "id": "word-status-lookup",
-      "text": "Word Status Lookup",
-      "page": "ai-recitation-checking"
-    },
-    {
-      "id": "engine-settings",
-      "text": "Engine Settings",
-      "page": "ai-recitation-checking"
-    },
-    {
-      "id": "low-level-engine-api",
-      "text": "Low-Level Engine API",
-      "page": "ai-recitation-checking"
-    },
-    {
-      "id": "reading-the-result",
-      "text": "Reading the Result",
-      "page": "ai-recitation-checking"
-    },
-    {
-      "id": "model--reference-internals",
-      "text": "Model & Reference Internals",
-      "page": "ai-recitation-checking"
-    },
-    {
-      "id": "ui-surfaces--theming",
-      "text": "UI Surfaces & Theming",
-      "page": "ai-recitation-checking"
-    },
-    {
-      "id": "permissions-required-from-the-host-app",
-      "text": "Permissions required from the host app",
-      "page": "ai-recitation-checking"
+      "id": "error-colors",
+      "text": "Error colors",
+      "page": "ai-recitation-checking-tasmee"
     },
     {
       "id": "quick-start",
-      "text": "Quick Start",
-      "page": "ai-recitation-checking"
+      "text": "Quick start",
+      "page": "ai-recitation-checking-tasmee"
+    },
+    {
+      "id": "programmatic-control-tasmeectrl",
+      "text": "Programmatic control (`TasmeeCtrl`)",
+      "page": "ai-recitation-checking-tasmee"
+    },
+    {
+      "id": "reactive-state-works-inside-obx",
+      "text": "Reactive state (works inside `Obx`)",
+      "page": "ai-recitation-checking-tasmee"
+    },
+    {
+      "id": "reading-the-result",
+      "text": "Reading the result",
+      "page": "ai-recitation-checking-tasmee"
+    },
+    {
+      "id": "ui-surfaces--theming",
+      "text": "UI surfaces & theming",
+      "page": "ai-recitation-checking-tasmee"
+    },
+    {
+      "id": "custom-number-conversion",
+      "text": "Custom number conversion",
+      "page": "advanced"
+    },
+    {
+      "id": "cache",
+      "text": "Cache",
+      "page": "advanced"
+    },
+    {
+      "id": "controllers",
+      "text": "Controllers",
+      "page": "advanced"
     }
   ]
 }

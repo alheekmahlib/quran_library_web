@@ -18,30 +18,34 @@ export interface PhoneState {
 
 export const SYNC: Record<string, PhoneState> = {
   'index': { label: 'QuranLibraryScreen', page: 1 },
-  'getting-started': { label: 'QuranLibrary.init()', page: 1 },
+  'initialization': { label: 'QuranLibrary.init()', page: 1 },
 
-  'usage-example': { label: 'QuranLibraryScreen', page: 2 },
-  'usage-example#or-give-it-some-options': { label: 'isDark: true', dark: true, page: 2 },
-  'usage-example#individual-surah-display': { label: 'SurahDisplayScreen · 18', surah: 18 },
-  'usage-example#single-ayah-display': { label: 'Ayat al-Kursi · 2:255', highlight: ['2:255'], page: 42 },
-  'usage-example#partial-pages-single-or-range--highlighting': { label: "highlightedRangesText: ['2:255-2:257']", highlight: ['2:255-2:257'], page: 42 },
+  'screens-widgets': { label: 'QuranLibraryScreen', page: 2 },
+  'screens-widgets#fully-customized-example': { label: 'isDark: true', dark: true, page: 2 },
+  'screens-widgets#quranpagesscreen--one-page-or-a-range': { label: 'QuranPagesScreen · 42', page: 42 },
+  'screens-widgets#programmatic-highlighting': { label: "highlightedRangesText: ['2:255-2:257']", highlight: ['2:255-2:257'], page: 42 },
+  'screens-widgets#surahdisplayscreen--a-single-surah': { label: 'SurahDisplayScreen · 18', surah: 18 },
+  'screens-widgets#getsingleayah--a-single-ayah': { label: 'Ayat al-Kursi · 2:255', highlight: ['2:255'], page: 42 },
 
-  'utils': { label: 'QuranLibrary()', page: 1 },
-  'utils#to-jump-between-pages-surahs-or-hizbs-you-can-use': { label: 'jumpToSurah(18)', surah: 18 },
-  'utils#adding-setting-removing-getting-and-navigating-to-bookmarks': { label: 'Bookmarks', page: 3 },
-  'utils#searching-for-any-ayah': { label: 'search', page: 531 },
-  'utils#word-info-recitations--tasreef--eerab': { label: 'Word info', page: 2 },
-
+  'display-modes': { label: 'singleScrollable', mode: 'singleScrollable', page: 50 },
+  'auto-scroll': { label: 'Auto-scroll', mode: 'singleScrollable', page: 50 },
+  'navigation': { label: 'jumpToSurah(18)', surah: 18 },
+  'quran-data': { label: 'QuranLibrary()', page: 1 },
+  'search': { label: 'search', page: 531 },
+  'bookmarks': { label: 'Bookmarks', page: 3 },
+  'tafsir-translation': { label: 'ayahWithTafsirInline', mode: 'ayahWithTafsirInline', page: 1 },
+  'word-info': { label: 'Word info', page: 2 },
   'word-audio-word-by-word': { label: 'Word audio', page: 2 },
-  'fonts-download': { label: 'QPC v4 page fonts', page: 50 },
-
-  'tafsir': { label: 'ayahWithTafsirInline', mode: 'ayahWithTafsirInline', page: 1 },
+  'tajweed-ayah-level': { label: 'setTajweedEnabled(true)', tajweed: true, page: 50 },
 
   'audio-playback': { label: 'Audio', page: 1 },
-  'audio-playback#surah-audio-playback': { label: 'Al-Kahf', surah: 18 },
+  'audio-playback#surah-playback': { label: 'Al-Kahf', surah: 18 },
+
+  'fonts-text-styles': { label: 'QPC v4 page fonts', page: 50 },
+  'theming-styles': { label: 'isDark: true', dark: true, page: 50 },
 
   // التسميع غير مدعوم على الويب (يحتاج dart:ffi)، فيبقى الهاتف على المصحف العادي
-  'ai-recitation-checking': { label: 'Tasmee (not on web)', page: 1 }
+  'ai-recitation-checking-tasmee': { label: 'Tasmee (not on web)', page: 1 }
 }
 
 export const BASE_STATE: Required<Omit<PhoneState, 'label' | 'page' | 'surah'>> = {

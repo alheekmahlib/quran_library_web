@@ -1,6 +1,48 @@
 ---
-version: "5.0.1"
+version: "5.2.0"
 ---
+## 5.2.0
+
+* **ADD:**
+  * `QuranLibrary().setTajweedEnabled(bool)` and `QuranLibrary().isTajweedEnabled` toggle the Mushaf tajweed colors from code. The choice is saved like the top-bar button.
+  * `QuranLibraryScreen(initialDisplayMode:)` opens the screen in a given display mode. It takes precedence over the mode saved from the last session and is not saved itself, so users can still switch from the mode bar.
+
+* **FIX:**
+  * Web: a `Null check operator used on a null value` error after switching or rebuilding Quran screens. The screens read the focused widget after every frame even when it had been unmounted, and could request focus on the shared page node while it belonged to a removed screen. Focus handling now lives in one place (`QuranCtrl.requestPageFocusOnWeb`) and checks both.
+  * Web: Quran screens no longer take keyboard focus away from the host page. When the app runs in an iframe or is embedded in a site and the user is typing in a field outside it, a screen rebuild used to pull focus back into Flutter.
+  * Web: playing a surah from an ayah (`playAyah(playSingleAyah: false)`) froze the page, because it built a playlist of every ayah at once (286 sources for Al-Baqarah). Web now uses the same small, growing playlist window as mobile.
+
+* **DOCS:**
+  * `onPageChanged` passes a zero-based page index (page 1 arrives as `0`); the README, parameter names and doc comments now say so for `QuranLibraryScreen`, `QuranPagesScreen` and `SurahDisplayScreen`.
+  * Documentation links now point to https://quran-library.vexaltech.dev.
+
+## 5.1.1
+
+* **ADD:**
+  * Added reader Badr Al-Turki.
+
+* **FIX:**
+  * `getSurahInfo(surahNumber:)` returned the next surah (`1` gave Al-Baqarah) and threw for `114`, because the surah number was used as a zero-based index. It now returns the requested surah and throws a clear `RangeError` outside 1–114. The lookup is available as `QuranCtrl.getSurahNamesByNumber`.
+  * `getSurahArtPath` always returned the first surah it was called with, and calling it after `getAllSurahsArtPath` threw a type error, because both shared one cache key. `getSurahArtPath` now builds the requested surah every time, `getAllSurahsArtPath` caches per style (`color`, `fontSize`, `withSurahWord`) and no longer caches an empty list when called before `init`, and `withSurahWord: null` no longer crashes. Out-of-range indexes throw a `RangeError`.
+  * Background-playback notification icon (`appIconPathForPlayAudioInBackground` / `appIconUrlForPlayAudioInBackground` / `AudioCtrl.updateAppIconUrl`):
+    * No longer reloads the icon, rewrites the temp file, and re-broadcasts the notification on every screen rebuild; repeated calls with the same value are a no-op.
+    * Any asset path declared in `pubspec.yaml` now works (e.g. `images/logo.png`), not only paths starting with `assets/` or `packages/`. `file://` URIs are accepted too.
+    * The temp file name is derived from the full asset path, so two assets with the same file name no longer share one (cached) artwork.
+    * An older, slower icon load can no longer overwrite a newer one.
+    * The default icon is now the bundled package logo instead of a remote GitHub URL, so it shows without internet. `currentAppIconUrl` now returns the asset path by default, and `resetAppIconToDefault` also resets `currentAppIconUrl`.
+  * `getTafsirOfAyah` and `getTafsirOfPage` no longer crash when `databaseName` is omitted; `showTafsir` and `changeTafsirPopupMenu` no longer crash when `isDark` is omitted (it defaults to `false`).
+
+* **DOCS:**
+  * Rewrote the README: every documented API now matches the code, with new sections for display modes, auto-scroll, `SurahAudioScreen`, reciters, styles, and troubleshooting.
+
+## 5.0.2
+
+* **FIX:**
+  * Fixed a crash when ayah recitation crosses a page boundary while auto-scroll mode is active: the page flip is skipped (the vertical list keeps scrolling on its own), playback continues to the next ayah, and the highlight moves with it. Previously the error also aborted the playlist-extension logic, stopping recitation entirely.
+  * Skip-next/skip-previous ayah buttons no longer crash when crossing a page boundary while auto-scroll is paused; page movement is skipped whenever the horizontal page controller has no attached view.
+  * Reduced the Basmala font size in landscape mode from `80.0.sp` to `60.0.sp` so it no longer overflows the screen.
+  * Added vertical padding (`6.0`) around the single-ayah text (`GetSingleAyah`) for better visual spacing.
+
 ## 5.0.1
 
 * **FIX:**

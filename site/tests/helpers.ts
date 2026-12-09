@@ -1,15 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 
-/**
- * أخطاء معروفة في quran_library 5.0.1 لا يملك الموقع إصلاحها (docs/site-plan.md، القسم 11):
- * عند الانتقال من QuranLibraryScreen إلى QuranPagesScreen تُطلب عقدة تركيز مشتركة ما زالت
- * مرتبطة بالشاشة المحذوفة، فيُرمى Null check مرة واحدة.
- */
-const KNOWN_LIBRARY_ERRORS = [
-  /^Null check operator used on a null value/,
-  /^Another exception was thrown: Instance of 'minified:/,
-  /^\s+at /
-]
+/** أخطاء معروفة في المكتبة لا يملك الموقع إصلاحها (لا شيء منذ quran_library 5.2.0) */
+const KNOWN_LIBRARY_ERRORS: RegExp[] = []
 
 export interface Watch {
   errors: string[]

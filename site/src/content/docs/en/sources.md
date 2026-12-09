@@ -1,14 +1,13 @@
 ---
 title: "Sources"
-order: 9
+order: 22
 anchor: "sources"
-version: "5.0.1"
-sourceHash: "c09ce6e53fc5"
+version: "5.2.0"
+sourceHash: "fd7e26ec846c"
 ---
-<!-- مولَّد من README quran_library 5.0.1 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
-- Quran text and metadata: King Fahd Glorious Quran Printing Complex — Quran Developer Portal
-  - https://qurancomplex.gov.sa/quran-dev/
-
-- Fonts, Tafsir, and Translations: Quranic Universal Library (QUL) by Tarteel
-  - https://qul.tarteel.ai/
+- **Qur'an text and metadata:** King Fahd Glorious Qur'an Printing Complex, Qur'an Developer Portal: https://qurancomplex.gov.sa/quran-dev/
+- **Fonts, tafsir, and translations:** Quranic Universal Library (QUL) by Tarteel: https://qul.tarteel.ai/
+- **Tasmeeʿ model:** Quran-Lab Zipformer v3.1 ([NPL-1.2](https://github.com/alheekmahlib/quran_audio))
+- **Server engine:** [quran-muaalem](https://github.com/obadx/quran-muaalem)

@@ -169,7 +169,7 @@ jobs:
             echo "### نُشر الموقع (${{ steps.plan.outputs.channel }})"
             echo "- quran_library ${{ steps.embed.outputs.version }}"
             echo "- النسخة: $URL"
-            [[ -n "$ALIAS" ]] && echo "- الرابط الثابت: $ALIAS"
+            if [[ -n "$ALIAS" ]]; then echo "- الرابط الثابت: $ALIAS"; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       # ———————— الترجمة: طلب دمج للمراجعة (production فقط) ————————

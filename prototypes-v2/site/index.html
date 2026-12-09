@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نماذج موقع quran_library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono&display=swap">
+<style>
+  :root { --bg: #f4f2ed; --card: #fcfbf8; --ink: #142221; --ink-2: #4e5b59; --ink-3: #818c8a; --rule: #dedad1; --brand: #145261 }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1615; --card: #151e1d; --ink: #e8eeec; --ink-2: #aab6b3; --ink-3: #75817e; --rule: #26312f; --brand: #4fbccc } }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.75 'IBM Plex Sans Arabic', system-ui, sans-serif }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 64px 24px 80px }
+  h1 { margin: 0 0 12px; font-size: clamp(30px, 4vw, 44px); line-height: 1.25; letter-spacing: -.01em }
+  .lead { margin: 0 0 40px; color: var(--ink-2); max-width: 70ch }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px }
+  a.card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s }
+  a.card:hover { border-color: var(--brand); transform: translateY(-2px) }
+  a.card:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px }
+  .shot { aspect-ratio: 16 / 10; background: var(--bg); border-bottom: 1px solid var(--rule); padding: 14px; display: grid; gap: 6px }
+  .body { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 8px; flex: 1 }
+  .tag { font: 12px 'IBM Plex Mono', monospace; color: var(--ink-3); direction: ltr; text-align: right }
+  h2 { margin: 0; font-size: 21px; line-height: 1.35 }
+  .body p { margin: 0; color: var(--ink-2); font-size: 15px }
+  dl { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13.5px }
+  dt { color: var(--ink-3) } dd { margin: 0 }
+  .go { margin-top: auto; padding-top: 12px; font-weight: 600; color: var(--brand) }
+  /* رسوم مصغّرة لتخطيط كل نموذج */
+  .b { background: var(--rule); border-radius: 4px }
+  .b.brand { background: var(--brand); opacity: .85 }
+  .b.page { background: #faf7f0; border: 1px solid var(--rule) }
+  .s-a { grid-template-columns: 1fr 1.6fr 1.3fr } .s-a .page { margin: 6px 18% }
+  .s-b { grid-template-columns: .7fr 2fr 1fr } .s-b .col { display: grid; gap: 6px; align-content: start } .s-b .col .b { height: 8px }
+  .s-c { grid-template-columns: 1fr 1fr } .s-c .col { display: grid; gap: 8px; align-content: center } .s-c .col .b { height: 10px }
+  .notes { margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px }
+  .note { padding: 18px 20px; border: 1px solid var(--rule); border-radius: 14px; background: var(--card); font-size: 15px; color: var(--ink-2) }
+  .note b { color: var(--ink); display: block; margin-bottom: 4px }
+  code { font: 13px 'IBM Plex Mono', monospace; direction: ltr; unicode-bidi: isolate; color: var(--ink) }
+  @media (max-width: 900px) { .grid, .notes { grid-template-columns: 1fr } .wrap { padding: 40px 16px 64px } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ثلاثة اتجاهات لموقع quran_library</h1>
+  <p class="lead">في النماذج الثلاثة، الصفحة التي تراها ترسمها مكتبة <code>quran_library 5.0.1</code> نفسها، مبنية للويب وموضوعة داخل الموقع. كل زر في الموقع يرسل أمرًا للمكتبة، وكل تقليب صفحة في المكتبة يصل إلى الموقع. الفرق بين النماذج في ما يُقدَّم أولًا: الخيارات، أو التوثيق، أو الجولة.</p>
+
+  <div class="grid">
+    <a class="card" href="a-playground.html">
+      <div class="shot s-a" aria-hidden="true"><div class="b"></div><div class="b page"></div><div class="b brand"></div></div>
+      <div class="body">
+        <span class="tag">A · playground</span>
+        <h2>المختبر</h2>
+        <p>لوحة خيارات، وجهاز حي في الوسط، ولوحة كود Dart تُكتب وحدها مع كل خيار تغيّره.</p>
+        <dl><dt>يناسب</dt><dd>المطوّر الذي يريد الإعداد جاهزًا للنسخ</dd><dt>اللغة</dt><dd>عربية</dd><dt>التوثيق</dt><dd>صفحة منفصلة</dd></dl>
+        <span class="go">افتح المختبر ←</span>
+      </div>
+    </a>
+    <a class="card" href="b-docs.html">
+      <div class="shot s-b" aria-hidden="true"><div class="col"><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div></div><div class="col"><div class="b" style="height:14px;width:60%"></div><div class="b"></div><div class="b"></div><div class="b" style="width:80%"></div><div class="b"></div><div class="b" style="width:70%"></div></div><div class="b page" style="border-radius:10px"></div></div>
+      <div class="body">
+        <span class="tag">B · live docs</span>
+        <h2>التوثيق الحي</h2>
+        <p>README يُجلب من GitHub ويُعرض كما هو، وهاتف حي يتزامن مع القسم الذي تقرؤه، وزر «Run» على أمثلة الكود.</p>
+        <dl><dt>يناسب</dt><dd>من يقرأ التوثيق ويريد رؤية كل قسم يعمل</dd><dt>اللغة</dt><dd>إنجليزية (لغة README)</dd><dt>التحديث</dt><dd>تلقائي مع كل تعديل في README</dd></dl>
+        <span class="go">افتح التوثيق ←</span>
+      </div>
+    </a>
+    <a class="card" href="c-tour.html">
+      <div class="shot s-c" aria-hidden="true"><div class="col"><div class="b" style="height:18px;width:80%"></div><div class="b"></div><div class="b" style="width:70%"></div><div class="b brand" style="width:40%;height:14px"></div></div><div class="b page" style="margin:0 16%"></div></div>
+      <div class="body">
+        <span class="tag">C · tour</span>
+        <h2>الجولة</h2>
+        <p>فصول تمرّ واحدًا بعد آخر، والمصحف الحي ثابت بجانبها يتغيّر مع كل فصل. الأقرب في فكرته إلى engine.quran.ws.</p>
+        <dl><dt>يناسب</dt><dd>تعريف من لا يعرف المكتبة بها</dd><dt>اللغة</dt><dd>عربية</dd><dt>التوثيق</dt><dd>رابط في النهاية</dd></dl>
+        <span class="go">ابدأ الجولة ←</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="notes">
+    <div class="note"><b>يمكن الجمع بينها</b>الموقع النهائي يستطيع أن يجمع اتجاهين أو ثلاثة: الجولة صفحةً رئيسية، والتوثيق الحي للتفاصيل، والمختبر صفحةً للتجربة. العرض الحي واحد في الحالات كلها.</div>
+    <div class="note"><b>عن التحميل الأول</b>أول فتح يحمّل محرك Flutter وخط الصفحة الأولى، فيأخذ ثوانيَ قليلة، ثم تُحمَّل خطوط الصفحات عند الحاجة. التسميع غير متاح على الويب، وهذا قيد في المكتبة.</div>
+  </div>
+</div>
+</body>
+</html>

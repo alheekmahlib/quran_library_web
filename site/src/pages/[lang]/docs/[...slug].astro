@@ -1,0 +1,149 @@
+---
+// صفحة لكل قسم من README، مع الهاتف الحي المتزامن.
+import { ClientRouter } from 'astro:transitions'
+import { render } from 'astro:content'
+import Base from '../../../layouts/Base.astro'
+import '../../../styles/prose.css'
+import DocsPhone from '../../../components/DocsPhone.astro'
+import DocsSearch from '../../../components/DocsSearch.astro'
+import { LINKS, READY_LANGS, langInfo, langTag, type Lang } from '../../../config/site.ts'
+import { useT } from '../../../i18n/index.ts'
+import { getDocs, type DocPage } from '../../../lib/docs.ts'
+import meta from '../../../generated/docs-meta.json'
+
+export async function getStaticPaths() {
+  const paths = []
+  for (const l of READY_LANGS) {
+    const docs = await getDocs(l.code)
+    for (const doc of docs) paths.push({ params: { lang: l.code, slug: doc.slug || undefined }, props: { doc, docs } })
+  }
+  return paths
+}
+
+interface Props { doc: DocPage; docs: DocPage[] }
+const { doc, docs } = Astro.props
+const lang = Astro.params.lang as Lang
+const t = useT(lang)
+const { Content, headings } = await render(doc.entry)
+const toc = headings.filter(h => h.depth === 2 || h.depth === 3)
+const index = docs.indexOf(doc)
+const prev = docs[index - 1]
+const next = docs[index + 1]
+const href = (d: DocPage) => `/${lang}/docs/${d.slug ? `${d.slug}/` : ''}`
+const title = doc.slug ? doc.title : t('docs.overview')
+const contentLang = doc.translated ? lang : 'en'
+const contentDir = langInfo(contentLang).dir
+const num = new Intl.NumberFormat(langInfo(lang).locale)
+---
+<Base lang={lang} title={`${title} · quran_library`} description={`${title} — quran_library ${meta.version}`} path={`docs/${doc.slug ? `${doc.slug}/` : ''}`} active="docs">
+  <ClientRouter slot="head" />
+  <div class="docs">
+    <nav class="side" aria-label={t('docs.sections')}>
+      <DocsSearch lang={lang} />
+      <ol class="sections">
+        {docs.map(d => (
+          <li>
+            <a href={href(d)} aria-current={d === doc ? 'page' : undefined} lang={langTag(d.translated ? lang : 'en')}>
+              <span class="n">{d.slug ? num.format(d.order) : '·'}</span>
+              <span>{d.slug ? d.title : t('docs.overview')}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <main class="main">
+      <details class="mobile-sections">
+        <summary>{t('docs.sections')}</summary>
+        <ol>{docs.map(d => <li><a href={href(d)} aria-current={d === doc ? 'page' : undefined}>{d.slug ? d.title : t('docs.overview')}</a></li>)}</ol>
+      </details>
+
+      {!doc.translated && lang !== 'en' && <p class="notice">{t('docs.untranslated')}</p>}
+      {doc.translated && doc.entry.data.machine && (
+        <p class="notice" data-pagefind-ignore>{t('docs.machine')} <a href={`/en/docs/${doc.slug ? `${doc.slug}/` : ''}`} hreflang="en">{t('docs.readOriginal')}</a></p>
+      )}
+
+      <article class="prose" lang={langTag(contentLang)} dir={contentDir} data-doc-key={doc.key} data-pagefind-body>
+        <h1>{doc.slug ? doc.title : `quran_library — ${t('docs.overview')}`}</h1>
+        <Content />
+        {!doc.slug && (
+          <ol class="cards">
+            {docs.filter(d => d.slug).map(d => <li><a href={href(d)}><span class="n">{d.order}</span>{d.title}</a></li>)}
+          </ol>
+        )}
+      </article>
+
+      <nav class="pager" aria-label={`${t('docs.prev')} / ${t('docs.next')}`}>
+        {prev ? <a class="prev" href={href(prev)}><small>{t('docs.prev')}</small>{prev.slug ? prev.title : t('docs.overview')}</a> : <span></span>}
+        {next && <a class="next" href={href(next)}><small>{t('docs.next')}</small>{next.title}</a>}
+      </nav>
+
+      <footer class="source">
+        <span>{t('docs.source')} <a href={meta.source} class="mono">{meta.version}</a></span>
+        <a href={`${LINKS.github}/blob/main/README.md`}>{t('docs.edit')}</a>
+      </footer>
+    </main>
+
+    <div class="aside">
+      {toc.length > 1 && (
+        <nav class="toc" aria-label={t('docs.onThisPage')} lang={langTag(contentLang)} dir={contentDir}>
+          <h2>{t('docs.onThisPage')}</h2>
+          <ol>{toc.map(h => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      )}
+      <DocsPhone lang={lang} />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .docs { display: grid; grid-template-columns: 260px minmax(0, 1fr) 380px; max-width: 1480px; margin: 0 auto }
+  .side { position: sticky; top: var(--top-h); align-self: start; height: calc(100vh - var(--top-h)); overflow: auto; padding: 20px 14px 32px; border-inline-end: 1px solid var(--rule) }
+  .sections { list-style: none; margin: 16px 0 0; padding: 0 }
+  .sections a { display: grid; grid-template-columns: 22px 1fr; gap: 6px; padding: 7px 10px; border-radius: var(--radius-s); color: var(--ink-2); text-decoration: none; font-size: 14px; line-height: 1.45 }
+  .sections a:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 4%, transparent) }
+  .sections a[aria-current='page'] { color: var(--brand); background: color-mix(in srgb, var(--brand) 9%, transparent); font-weight: 600 }
+  .sections .n, .cards .n { color: var(--ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums }
+
+  .main { min-width: 0; padding: 36px 48px 64px }
+  .mobile-sections { display: none }
+  .notice { margin: 0 0 24px; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: var(--radius); font-size: 14px; color: var(--ink-2) }
+
+  .aside { display: flex; flex-direction: column }
+  .toc { padding: 24px 20px 0; font-size: 13px }
+  .toc h2 { margin: 0 0 8px; font-size: 12px; color: var(--ink-3); font-weight: 600 }
+  .toc ol { list-style: none; margin: 0; padding: 0; max-height: 22vh; overflow: auto }
+  .toc a { display: block; padding: 3px 0; color: var(--ink-2); text-decoration: none; line-height: 1.4 }
+  .toc a:hover { color: var(--brand) }
+  .toc .d3 a { padding-inline-start: 12px; color: var(--ink-3) }
+
+  .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px }
+  .pager a { flex: 1; max-width: 50%; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--radius); color: var(--ink); text-decoration: none; font-weight: 600 }
+  .pager a:hover { border-color: var(--brand) }
+  .pager small { display: block; color: var(--ink-3); font-weight: 400; font-size: 12.5px }
+  .pager .next { text-align: end; margin-inline-start: auto }
+  .source { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-3) }
+
+  .cards { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px }
+  .cards a { display: flex; gap: 10px; align-items: baseline; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--radius); color: var(--ink); text-decoration: none; font-weight: 600; background: var(--panel) }
+  .cards a:hover { border-color: var(--brand) }
+
+  @media (max-width: 1280px) {
+    .docs { grid-template-columns: 240px minmax(0, 1fr) 340px }
+    .main { padding: 32px 32px 56px }
+  }
+  @media (max-width: 1080px) {
+    .docs { grid-template-columns: minmax(0, 1fr) 340px }
+    .side { display: none }
+    .mobile-sections { display: block; margin: 0 0 24px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--panel) }
+    .mobile-sections summary { padding: 10px 14px; cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center }
+    .mobile-sections ol { margin: 0; padding: 0 14px 12px; list-style: none }
+    .mobile-sections a { display: block; padding: 6px 0; color: var(--ink-2); text-decoration: none }
+    .mobile-sections a[aria-current='page'] { color: var(--brand); font-weight: 600 }
+  }
+  @media (max-width: 860px) {
+    .docs { grid-template-columns: minmax(0, 1fr) }
+    .main { padding: 24px 16px 96px }
+    .toc { display: none }
+  }
+</style>

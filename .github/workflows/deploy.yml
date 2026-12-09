@@ -1,0 +1,206 @@
+# بناء الموقع ونشره على Cloudflare Pages (docs/site-plan.md، القسمان 9 و10)
+#
+# القنوات:
+#   production ← main: آخر إصدار من quran_library على pub.dev (أو الإصدار المطلوب يدويًا)
+#   next       ← README من فرع main في مستودع المكتبة قبل نشره (repository_dispatch: library-readme)
+#   preview    ← كل طلب دمج من هذا المستودع، برابط مستقل
+#
+# بعد نشر production: إن غيّرت المزامنة شيئًا أو تقادمت ترجمة، يُفتح (أو يُحدَّث) طلب دمج
+# فيه ناتج المزامنة وترجمة آلية للأقسام المتغيرة لتُراجع قبل دمجها.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  repository_dispatch:
+    types: [library-release, library-readme]
+  schedule:
+    # صمام أمان إن لم يصل repository_dispatch: يقارن pub.dev بالمنشور كل ليلة
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'إصدار quran_library (فارغ = آخر إصدار على pub.dev)'
+        required: false
+      channel:
+        description: 'القناة'
+        type: choice
+        options: [production, next]
+        default: production
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: deploy-${{ github.event_name == 'pull_request' && github.head_ref || 'site' }}-${{ github.event.action == 'library-readme' && 'next' || inputs.channel || 'production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SITE_URL: https://quran-library.vexaltech.dev
+  PAGES_PROJECT: quran-library-web
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Channel and version
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          INPUT_VERSION: ${{ inputs.version || github.event.client_payload.version }}
+          INPUT_CHANNEL: ${{ inputs.channel }}
+          PR_BRANCH: ${{ github.head_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          latest=$(curl -fsS https://pub.dev/api/packages/quran_library | jq -r .latest.version)
+          version="${INPUT_VERSION:-$latest}"
+          channel=production; branch=main; sync="--version $version"; deploy=true
+          if [[ "$EVENT" == pull_request ]]; then
+            # طلب الدمج يُختبر كما هو، بلا مزامنة
+            channel=preview; branch="$PR_BRANCH"; sync=""
+            [[ "$SAME_REPO" == true ]] || deploy=false   # لا أسرار لطلبات الدمج من نسخ خارجية
+          elif [[ "$ACTION" == library-readme || "$INPUT_CHANNEL" == next ]]; then
+            channel=next; branch=next; sync="--ref main"
+          elif [[ "$EVENT" == schedule ]]; then
+            # المنشور حاليًا هو ما فيه embed/v<latest>/embed.json
+            # (يُقرأ المحتوى لا الحالة فقط: Pages قد يعيد index.html بحالة 200 لمسار غير موجود)
+            if curl -fsS "$SITE_URL/embed/v$latest/embed.json" | jq -e --arg v "$latest" '.version == $v' >/dev/null 2>&1; then
+              echo "الإصدار $latest منشور؛ لا شيء يُبنى"; deploy=skip
+            fi
+          fi
+          {
+            echo "channel=$channel"; echo "branch=$branch"; echo "sync=$sync"
+            echo "deploy=$deploy"; echo "version=$version"
+          } >> "$GITHUB_OUTPUT"
+          echo "القناة $channel، فرع Pages $branch، المزامنة: ${sync:-لا}، النشر: $deploy"
+
+      - uses: actions/setup-node@v7
+        if: steps.plan.outputs.deploy != 'skip'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install
+        if: steps.plan.outputs.deploy != 'skip'
+        working-directory: site
+        run: npm ci
+
+      - name: Sync docs from quran_library
+        if: steps.plan.outputs.deploy != 'skip' && steps.plan.outputs.sync != ''
+        run: node scripts/sync-package.mjs ${{ steps.plan.outputs.sync }}
+
+      # ———————— العرض الحي (Flutter): يُبنى مرة لكل إصدار ويُخزَّن ————————
+
+      - name: Embed cache key
+        if: steps.plan.outputs.deploy != 'skip'
+        id: embed
+        run: |
+          version=$(sed -nE 's/^[[:space:]]+quran_library:[^0-9]*([0-9][0-9.+a-z-]*).*/\1/p' embed/pubspec.yaml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "flutter=$(tr -d '[:space:]' < embed/.flutter-version)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        if: steps.plan.outputs.deploy != 'skip'
+        id: embed-cache
+        with:
+          path: site/public/embed/v${{ steps.embed.outputs.version }}
+          key: embed-v${{ steps.embed.outputs.version }}-flutter${{ steps.embed.outputs.flutter }}-${{ hashFiles('embed/lib/**', 'embed/web/**', 'embed/pubspec.yaml', 'embed/pubspec.lock', 'scripts/build-embed.sh', 'scripts/capture-posters.mjs') }}
+
+      - uses: actions/cache@v6
+        if: steps.plan.outputs.deploy != 'skip'
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('site/package-lock.json') }}
+
+      - name: Install Chromium
+        if: steps.plan.outputs.deploy != 'skip'
+        working-directory: site
+        run: npx playwright install --with-deps chromium
+
+      - uses: subosito/flutter-action@v2
+        if: steps.plan.outputs.deploy != 'skip' && steps.embed-cache.outputs.cache-hit != 'true'
+        with:
+          flutter-version: ${{ steps.embed.outputs.flutter }}
+          channel: stable
+          cache: true
+
+      - name: Build embed
+        if: steps.plan.outputs.deploy != 'skip' && steps.embed-cache.outputs.cache-hit != 'true'
+        run: bash scripts/build-embed.sh
+
+      # ———————— الموقع ————————
+
+      - name: Build and test
+        if: steps.plan.outputs.deploy != 'skip'
+        working-directory: site
+        run: npm run test:e2e
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: site/test-results
+          retention-days: 7
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.plan.outputs.deploy == 'true'
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.172.1'
+          command: pages deploy site/dist --project-name=${{ env.PAGES_PROJECT }} --branch=${{ steps.plan.outputs.branch }} --commit-dirty=true
+
+      - name: Summary
+        if: steps.plan.outputs.deploy == 'true'
+        env:
+          URL: ${{ steps.deploy.outputs.deployment-url }}
+          ALIAS: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+        run: |
+          {
+            echo "### نُشر الموقع (${{ steps.plan.outputs.channel }})"
+            echo "- quran_library ${{ steps.embed.outputs.version }}"
+            echo "- النسخة: $URL"
+            [[ -n "$ALIAS" ]] && echo "- الرابط الثابت: $ALIAS"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # ———————— الترجمة: طلب دمج للمراجعة (production فقط) ————————
+
+      - name: Translate changed sections
+        if: steps.plan.outputs.deploy == 'true' && steps.plan.outputs.channel == 'production'
+        id: translate
+        continue-on-error: true   # نفاد الحصة اليومية لا يمنع طلب الدمج؛ يكمل التشغيل التالي ما بقي
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/translate.mjs
+
+      - name: Open pull request
+        if: steps.plan.outputs.deploy == 'true' && steps.plan.outputs.channel == 'production'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: sync/quran_library
+          delete-branch: true
+          commit-message: |
+            docs: sync quran_library ${{ steps.embed.outputs.version }} and translate changed sections
+          title: 'docs: quran_library ${{ steps.embed.outputs.version }}'
+          add-paths: |
+            site/src/content/**
+            site/src/generated/**
+            site/src/config/site.ts
+            embed/pubspec.yaml
+            embed/pubspec.lock
+          body: |
+            مزامنة تلقائية مع quran_library ${{ steps.embed.outputs.version }} من pub.dev.
+
+            - التوثيق الإنجليزي وسجل التغييرات مولَّدان من README وCHANGELOG المنشورين. الموقع منشور بهما الآن، والأقسام التي لم تُترجم بعد تظهر بالإنجليزية مع تنبيه.
+            - الأقسام المتغيرة مترجمة آليًا بـ Cloudflare Workers AI${{ steps.translate.outcome == 'failure' && ' (**لم تكتمل**: انظر سجل خطوة الترجمة؛ يكمل التشغيل التالي ما بقي)' || '' }}، وكل ملف مترجم فيه `machine: true`. راجعها، ثم غيّر `machine` إلى `false` فيما راجعته.
+            - بعد الدمج يُنشر الموقع بالترجمات.

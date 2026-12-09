@@ -1,0 +1,41 @@
+---
+// الجذر: يختار اللغة ثم يحوّل. يعالج أيضًا روابط الموقع القديم (#/ar و#/ar/section/…)
+// التي لا يراها الخادم لأنها بعد علامة #.
+import { DEFAULT_LANG, LANGS, READY_LANGS } from '../config/site.ts'
+const ready = READY_LANGS.map(l => l.code)
+const all = LANGS.map(l => l.code)
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>quran_library</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="canonical" href={`/${DEFAULT_LANG}/`}>
+  <noscript><meta http-equiv="refresh" content={`0; url=/${DEFAULT_LANG}/`}></noscript>
+  <script is:inline define:vars={{ ready, all, fallback: DEFAULT_LANG }}>
+    (function () {
+      var pick = function (code) { return ready.indexOf(code) >= 0 ? code : null }
+      var target = null
+      // روابط الموقع القديم: #/ar ، #/en/section/what_is_quran_library ، #/ar/admin
+      var legacy = location.hash.match(/^#\/([a-z]{2})(\/section\/[\w-]+)?/)
+      if (legacy && all.indexOf(legacy[1]) >= 0) {
+        target = '/' + (pick(legacy[1]) || fallback) + '/' + (legacy[2] ? 'docs/' : '')
+      } else {
+        var langs = navigator.languages || [navigator.language || '']
+        for (var i = 0; i < langs.length && !target; i++) {
+          var raw = String(langs[i]).toLowerCase()
+          // الكردية السورانية وسمها ckb، ومسارها في الموقع /ku/
+          var code = pick(raw.indexOf('ckb') === 0 ? 'ku' : raw.slice(0, 2))
+          if (code) target = '/' + code + '/'
+        }
+      }
+      location.replace((target || '/' + fallback + '/') + location.search)
+    })()
+  </script>
+</head>
+<body>
+  <p><a href={`/${DEFAULT_LANG}/`}>quran_library</a></p>
+</body>
+</html>

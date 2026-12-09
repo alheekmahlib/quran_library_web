@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+# ناتج scripts/build-embed.sh
+public/embed/
+test-results/
+playwright-report/

@@ -1,0 +1,173 @@
+---
+// الهاتف الحي في التوثيق. يبقى كما هو عند التنقل بين الأقسام (transition:persist)، فلا يُعاد تحميل Flutter.
+import '../styles/embed.css'
+import { EMBED_PATH, type Lang } from '../config/site.ts'
+import { clientStrings, useT, type UIKey } from '../i18n/index.ts'
+
+interface Props { lang: Lang }
+const { lang } = Astro.props
+const t = useT(lang)
+const embedSrc = import.meta.env.DEV ? `${EMBED_PATH}index.html` : EMBED_PATH
+const strings = clientStrings(lang, ['docs.run', 'docs.showing', 'stage.frameTitle', 'docs.showPhone', 'docs.hidePhone', 'stage.loading', 'stage.error', 'stage.retry'] as UIKey[])
+const config = { src: embedSrc, embedPath: EMBED_PATH, strings }
+---
+<aside class="phone-col" id="phone-col" transition:persist="docs-phone" data-config={JSON.stringify(config)} aria-label={t('docs.phone')} data-open="false">
+  <div class="phone-head">
+    <span class="showing"><i></i><span id="phone-label">QuranLibraryScreen</span></span>
+    <label class="follow" title={t('docs.follow.hint')}>
+      <input type="checkbox" id="follow" checked>
+      <span>{t('docs.follow')}</span>
+    </label>
+  </div>
+  <div class="phone"><div class="phone-screen" id="phone"></div></div>
+  <button type="button" class="phone-toggle" id="phone-toggle" aria-controls="phone-col" aria-expanded="false">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 12.5h2" stroke="currentColor" stroke-width="1.4"/></svg>
+    <span>{t('docs.showPhone')}</span>
+  </button>
+</aside>
+
+<script>
+  import { QuranEmbed, posterPath } from '../lib/quran-embed.ts'
+  import { BASE_STATE, RUNNERS, SYNC, type PhoneState } from '../config/sync.ts'
+
+  type Base = typeof BASE_STATE
+  const col = document.getElementById('phone-col')!
+  const config = JSON.parse(col.dataset.config!) as { src: string; embedPath: string; strings: Record<string, string> }
+  const S = config.strings
+  const label = document.getElementById('phone-label')!
+  const follow = document.getElementById('follow') as HTMLInputElement
+  const toggle = document.getElementById('phone-toggle')!
+  const narrow = matchMedia('(max-width: 860px)')
+
+  // ── العرض الحي: يُنشأ عند الحاجة فقط (على الهاتف المحمول حين يفتحه القارئ) ──
+  let embed: QuranEmbed | null = null
+  let pending: PhoneState | null = null
+  let applied: Base = { ...BASE_STATE }
+
+  function ensureEmbed() {
+    if (embed) return embed
+    applied = { ...BASE_STATE }
+    // الصورة الثابتة للصفحة الأولى بالإعداد الافتراضي؛ الأقسام الأخرى تبدأ من غلاف بلا صورة
+    const plain = !pending || (pending.page ?? 1) === 1 && !pending.surah && !pending.mode && !pending.dark && !pending.highlight
+    embed = new QuranEmbed(document.getElementById('phone')!, {
+      poster: plain ? posterPath(config.embedPath, 'docs-p1') : undefined,
+      text: { loading: S['stage.loading'], error: S['stage.error'], retry: S['stage.retry'] },
+      eager: document.readyState === 'complete',
+      src: config.src, page: pending?.page ?? 1, mode: 'defaultMode', tajweed: false, dark: false, lang: 'ar', title: S['stage.frameTitle']
+    })
+    if (pending) { const p = pending; pending = null; apply(p, true) }
+    return embed
+  }
+
+  function apply(target: PhoneState, force = false) {
+    label.textContent = target.label
+    if (!embed) { pending = target; return }
+    const want: Base = { ...BASE_STATE, ...target, highlight: target.highlight ?? [] }
+    const rebuild = want.dark !== applied.dark || String(want.highlight) !== String(applied.highlight)
+    if (want.dark !== applied.dark) embed.setDark(want.dark)
+    if (want.mode !== applied.mode) embed.setMode(want.mode)
+    if (want.tajweed !== applied.tajweed) embed.setTajweed(want.tajweed)
+    if (String(want.highlight) !== String(applied.highlight)) embed.highlight(want.highlight)
+    applied = want
+    // تغيير المظهر أو التمييز يعيد بناء الشاشة، فننتظر قبل الانتقال
+    setTimeout(() => {
+      if (target.surah) embed!.jumpToSurah(target.surah)
+      else if (target.page) embed!.setPage(target.page)
+    }, rebuild || force ? 900 : 0)
+  }
+
+  function setOpen(open: boolean) {
+    col.dataset.open = String(open)
+    toggle.setAttribute('aria-expanded', String(open))
+    toggle.querySelector('span')!.textContent = open ? S['docs.hidePhone'] : S['docs.showPhone']
+    if (open) ensureEmbed()
+  }
+  toggle.addEventListener('click', () => setOpen(col.dataset.open !== 'true'))
+  if (!narrow.matches) ensureEmbed()
+  narrow.addEventListener('change', e => { if (!e.matches) ensureEmbed() })
+
+  // ── التزامن مع القراءة ─────────────────────────────────────
+  let current = ''
+  let onScroll: (() => void) | null = null
+
+  function bindPage() {
+    const article = document.querySelector<HTMLElement>('[data-doc-key]')
+    if (onScroll) { removeEventListener('scroll', onScroll); onScroll = null }
+    current = ''
+    if (!article) return
+    const page = article.dataset.docKey!
+    const marks = [...article.querySelectorAll<HTMLElement>('h2[id], h3[id]')]
+      .filter(h => SYNC[`${page}#${h.id}`])
+    const pick = () => {
+      // في أسفل الصفحة لا تصل العناوين الأخيرة إلى الخط، فيُعتمد آخر عنوان ظاهر
+      const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4
+      const line = atBottom ? innerHeight : innerHeight * 0.35
+      let key = SYNC[page] ? page : ''
+      for (const h of marks) if (h.getBoundingClientRect().top < line) key = `${page}#${h.id}`
+      if (key && key !== current) { current = key; if (follow.checked) apply(SYNC[key]) }
+    }
+    let ticking = false
+    onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; pick() }) } }
+    addEventListener('scroll', onScroll, { passive: true })
+    pick()
+    addRunButtons(article)
+  }
+
+  follow.addEventListener('change', () => {
+    if (follow.checked && current) apply(SYNC[current])
+  })
+
+  // ── أزرار «شغّل» على كتل الكود ─────────────────────────────
+  const playIcon = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>'
+  function addRunButtons(article: HTMLElement) {
+    for (const pre of article.querySelectorAll('pre')) {
+      if (pre.querySelector('.run')) continue
+      const src = pre.textContent ?? ''
+      for (const runner of RUNNERS) {
+        const m = src.match(runner.re)
+        if (!m) continue
+        const text = runner.label(m)
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = 'run'
+        btn.innerHTML = `${playIcon}<span></span>`
+        btn.querySelector('span')!.textContent = `${S['docs.run']} · ${text}`
+        btn.addEventListener('click', () => {
+          follow.checked = false
+          if (narrow.matches) setOpen(true)
+          ensureEmbed()
+          apply({ label: text, ...runner.state(m) })
+        })
+        pre.append(btn)
+        break
+      }
+    }
+  }
+
+  document.addEventListener('astro:page-load', bindPage)
+</script>
+
+<style>
+  .phone-col { position: sticky; top: calc(var(--top-h) + 20px); align-self: start; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 16px }
+  .phone-head { width: 100%; max-width: 320px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2) }
+  .showing { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-family: var(--mono); direction: ltr; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .showing i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent) }
+  .follow { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap }
+  .follow input { accent-color: var(--brand); width: 16px; height: 16px; margin: 0 }
+  .phone {
+    height: min(640px, calc(100vh - var(--top-h) - 110px)); aspect-ratio: 390 / 800;
+    border-radius: 30px; padding: 9px; background: #0d1413; box-shadow: 0 24px 50px -24px rgb(20 34 33 / .45);
+    display: grid;
+  }
+  .phone-screen { border-radius: 22px; background: #faf7f0 }
+  .phone-toggle { display: none }
+
+  @media (max-width: 860px) {
+    .phone-col { position: fixed; z-index: 30; inset-inline-end: 12px; bottom: 12px; top: auto; padding: 0; gap: 8px; align-items: flex-end }
+    .phone-col[data-open='false'] .phone-head, .phone-col[data-open='false'] .phone { display: none }
+    .phone-head { max-width: 230px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px }
+    .phone { height: min(440px, 62vh); padding: 6px; border-radius: 22px }
+    .phone-screen { border-radius: 16px }
+    .phone-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--brand); color: var(--brand-ink); font-weight: 600; box-shadow: 0 8px 20px -8px rgb(0 0 0 / .4) }
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+// بحث Pagefind. الفهرس يُبنى بعد astro build (npm run build)، فلا يعمل البحث في `astro dev`.
+import type { Lang } from '../config/site.ts'
+import { useT } from '../i18n/index.ts'
+interface Props { lang: Lang }
+const t = useT(Astro.props.lang)
+---
+<div class="search" data-placeholder={t('docs.search')}>
+  <div id="docs-search"></div>
+  <p class="hint">{t('docs.searchHint')}</p>
+</div>
+
+<script>
+  type PagefindUI = new (opts: Record<string, unknown>) => unknown
+  let loaded: Promise<PagefindUI | null> | null = null
+  function loadPagefind(): Promise<PagefindUI | null> {
+    loaded ??= new Promise(resolve => {
+      const css = document.createElement('link')
+      css.rel = 'stylesheet'
+      css.href = '/pagefind/pagefind-ui.css'
+      document.head.append(css)
+      const script = document.createElement('script')
+      script.src = '/pagefind/pagefind-ui.js'
+      script.onload = () => resolve((window as unknown as { PagefindUI: PagefindUI }).PagefindUI)
+      script.onerror = () => resolve(null)
+      document.head.append(script)
+    })
+    return loaded
+  }
+
+  async function mount() {
+    const host = document.getElementById('docs-search')
+    if (!host || host.childElementCount) return
+    const UI = await loadPagefind()
+    const box = host.closest<HTMLElement>('.search')!
+    if (!UI) { box.hidden = true; return }
+    new UI({ element: host, showSubResults: true, showImages: false, resetStyles: false, translations: { placeholder: box.dataset.placeholder } })
+  }
+
+  document.addEventListener('astro:page-load', mount)
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || (e.target as HTMLElement).closest('input, textarea, [contenteditable]')) return
+    const input = document.querySelector<HTMLInputElement>('#docs-search input')
+    if (input) { e.preventDefault(); input.focus() }
+  })
+</script>
+
+<style>
+  .search { --pagefind-ui-scale: .78; --pagefind-ui-primary: var(--brand); --pagefind-ui-text: var(--ink); --pagefind-ui-background: var(--panel); --pagefind-ui-border: var(--rule); --pagefind-ui-tag: var(--bg); --pagefind-ui-border-radius: 8px; --pagefind-ui-font: var(--sans) }
+  .hint { margin: 6px 4px 0; font-size: 12px; color: var(--ink-3) }
+  .search :global(.pagefind-ui__drawer) { max-height: 60vh; overflow: auto }
+</style>

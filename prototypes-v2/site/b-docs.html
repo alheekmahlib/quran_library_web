@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>quran_library docs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<style>
+  :root {
+    --bg: #ffffff; --bg-2: #f6f7f6; --ink: #111917; --ink-2: #4a5654; --ink-3: #7a8583; --rule: #e4e8e7;
+    --brand: #145261; --accent: #1e93a5; --mark: #e7f4f6;
+    --sans: 'Geist', system-ui, sans-serif; --mono: 'Geist Mono', ui-monospace, monospace; --ar: 'Noto Naskh Arabic', serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1211; --bg-2: #141b1a; --ink: #e8eeec; --ink-2: #a8b4b1; --ink-3: #6f7b78; --rule: #222c2a; --brand: #5cc4d3; --accent: #5cc4d3; --mark: #12292d }
+  }
+  * { box-sizing: border-box }
+  html { scroll-padding-top: 80px }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15.5px/1.7 var(--sans); -webkit-font-smoothing: antialiased }
+  a { color: var(--accent); text-underline-offset: 3px }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+  button, input { font: inherit; color: inherit }
+
+  .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; height: 60px; padding: 0 24px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--rule) }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px }
+  .brand svg { width: 24px; height: 24px }
+  .ver { font: 500 12px var(--mono); color: var(--ink-3); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 7px }
+  .search { flex: 0 1 340px; margin-inline-start: 24px; position: relative }
+  .search input { width: 100%; height: 36px; padding: 0 12px 0 34px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg-2) }
+  .search svg { position: absolute; left: 11px; top: 10px; width: 16px; height: 16px; color: var(--ink-3) }
+  .search kbd { position: absolute; right: 9px; top: 8px; font: 11px var(--mono); color: var(--ink-3); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px }
+  .top .end { margin-inline-start: auto; display: flex; align-items: center; gap: 4px }
+  .top .end a { color: var(--ink-2); text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 14px }
+  .top .end a:hover { color: var(--ink); background: var(--bg-2) }
+  .lang { display: flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; margin-inline-start: 8px }
+  .lang button { border: 0; background: transparent; padding: 5px 10px; font-size: 13px; cursor: pointer; color: var(--ink-2) }
+  .lang button[aria-pressed="true"] { background: var(--bg-2); color: var(--ink); font-weight: 600 }
+
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr) 400px; max-width: 1560px; margin: 0 auto }
+  .toc { position: sticky; top: 60px; height: calc(100vh - 60px); overflow: auto; padding: 24px 12px 40px 24px; border-right: 1px solid var(--rule); font-size: 14px }
+  .toc a { display: block; padding: 4px 10px; color: var(--ink-2); text-decoration: none; border-radius: 6px; line-height: 1.45 }
+  .toc a:hover { color: var(--ink) }
+  .toc a.h3 { padding-left: 22px; font-size: 13.5px; color: var(--ink-3) }
+  .toc a.on { color: var(--brand); background: var(--mark); font-weight: 600 }
+  .toc a.hidden { display: none }
+
+  .doc { padding: 40px 56px 120px; min-width: 0 }
+  .source { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); padding: 10px 14px; border: 1px dashed var(--rule); border-radius: 10px; margin-bottom: 32px }
+  .source b { color: var(--ink); font-weight: 600 }
+  .source code { font: 12.5px var(--mono) }
+  .source .dot { width: 7px; height: 7px; border-radius: 50%; background: #2f9e6e }
+  .hero h1 { margin: 0 0 10px; font-size: 40px; line-height: 1.15; letter-spacing: -.025em }
+  .hero p { margin: 0 0 24px; font-size: 18px; color: var(--ink-2); max-width: 62ch }
+  .install { display: inline-flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; background: var(--bg-2); border: 1px solid var(--rule); border-radius: 10px; font: 14px var(--mono) }
+  .install button { border: 1px solid var(--rule); background: var(--bg); border-radius: 6px; padding: 3px 10px; cursor: pointer; font: 12.5px var(--sans) }
+
+  .md { max-width: 760px }
+  .md h2 { margin: 64px 0 14px; font-size: 26px; letter-spacing: -.015em; line-height: 1.25; padding-top: 18px; border-top: 1px solid var(--rule) }
+  .md h3 { margin: 36px 0 10px; font-size: 19px; letter-spacing: -.01em }
+  .md h4 { margin: 28px 0 8px; font-size: 16px }
+  .md p, .md li { color: var(--ink-2) }
+  .md strong { color: var(--ink) }
+  .md :not(pre) > code { font: 13.5px var(--mono); background: var(--bg-2); border: 1px solid var(--rule); padding: 1px 5px; border-radius: 5px; color: var(--ink) }
+  .md pre { position: relative; margin: 16px 0; background: var(--bg-2); border: 1px solid var(--rule); border-radius: 10px; overflow: auto }
+  .md pre code { display: block; padding: 16px 18px; font: 13px/1.65 var(--mono); background: transparent !important }
+  .md table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 16px 0; display: block; overflow-x: auto }
+  .md th, .md td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); vertical-align: top }
+  .md th { font-weight: 600; color: var(--ink); white-space: nowrap }
+  .md td code { white-space: nowrap }
+  .md img { max-width: 260px; border-radius: 14px; border: 1px solid var(--rule); display: block; margin: 16px 0 }
+  .md blockquote { margin: 16px 0; padding: 10px 16px; border-left: 3px solid var(--accent); background: var(--mark); border-radius: 0 8px 8px 0 }
+  .md blockquote p { margin: 0; color: var(--ink) }
+  .md details { border: 1px solid var(--rule); border-radius: 10px; padding: 8px 14px; margin: 16px 0 }
+  .md summary { cursor: pointer; font-weight: 600 }
+  .md section.sync-on > h2 { color: var(--brand) }
+
+  .run { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--brand); background: var(--bg); color: var(--brand); font: 600 12px var(--sans); padding: 4px 10px; border-radius: 6px; cursor: pointer; opacity: .9 }
+  .run:hover { background: var(--brand); color: var(--bg) }
+  .run svg { width: 10px; height: 10px }
+  .modes-try { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px }
+  .modes-try button { border: 1px solid var(--rule); background: var(--bg); border-radius: 99px; padding: 4px 12px; font: 500 13px var(--mono); cursor: pointer; color: var(--ink-2) }
+  .modes-try button:hover, .modes-try button.on { border-color: var(--brand); color: var(--brand) }
+
+  .device-col { position: sticky; top: 60px; height: calc(100vh - 60px); padding: 24px 24px 24px 0; display: flex; flex-direction: column; gap: 12px }
+  .synced { font-size: 12.5px; color: var(--ink-3); display: flex; align-items: center; gap: 8px; min-height: 20px }
+  .synced b { color: var(--ink); font-weight: 600 }
+  .synced i { width: 7px; height: 7px; border-radius: 50%; background: #2f9e6e; flex: none }
+  .phone { flex: 1; min-height: 0; display: flex; justify-content: center }
+  .phone-body { aspect-ratio: 9 / 18.5; height: 100%; max-width: 100%; background: #0c1110; border-radius: 40px; padding: 10px; box-shadow: 0 24px 50px -24px rgba(0,0,0,.4) }
+  .phone-screen { width: 100%; height: 100%; border-radius: 31px; overflow: hidden; background: #faf7f0 }
+  .quran-embed-frame { display: block; width: 100%; height: 100%; border: 0 }
+  .phone-meta { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--ink-3) }
+  .sync-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; font-family: var(--sans) }
+
+  .loading { color: var(--ink-3); padding: 40px 0 }
+  mark.hit { background: #fff1a8; color: inherit; border-radius: 2px }
+
+  @media (max-width: 1240px) { .layout { grid-template-columns: 220px minmax(0, 1fr) 340px } .doc { padding: 32px 32px 100px } }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: minmax(0, 1fr) }
+    .toc { display: none }
+    .device-col { position: fixed; z-index: 20; right: 12px; bottom: 12px; top: auto; height: 380px; width: 200px; padding: 10px; background: var(--bg); border: 1px solid var(--rule); border-radius: 18px; box-shadow: 0 20px 40px -12px rgba(0,0,0,.3) }
+    .device-col.min { height: 52px; overflow: hidden }
+    .search, .top .end a { display: none }
+    .top { padding: 0 16px }
+    .md pre { max-width: calc(100vw - 32px) }
+    .md :not(pre) > code, .md td code { white-space: normal; overflow-wrap: anywhere }
+    .doc { padding: 24px 16px 520px }
+    .hero h1 { font-size: 32px }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="12" height="22" rx="2" fill="#145261"/><rect x="17" y="5" width="12" height="22" rx="2" fill="#2cacbf"/><path d="M6 11h6M6 15h6M6 19h4M20 11h6M20 15h6M20 19h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+    quran_library <span class="ver" id="ver">v5.0.1</span>
+  </a>
+  <label class="search">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs">
+    <kbd>/</kbd>
+  </label>
+  <nav class="end">
+    <a href="a-playground.html">Playground</a>
+    <a href="https://pub.dev/packages/quran_library/changelog">Changelog</a>
+    <a href="https://github.com/alheekmahlib/quran_library">GitHub</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" aria-pressed="true">EN</button>
+      <button type="button" aria-pressed="false" title="Arabic version is generated from the same README at build time">عربي</button>
+    </div>
+  </nav>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+
+  <main class="doc">
+    <div class="source" id="source"><span class="dot"></span>Loading <code>README.md</code> from GitHub…</div>
+    <div class="hero">
+      <h1>Quran Library</h1>
+      <p>A Flutter package that displays the Madinah Mushaf, with tafsir, translations, audio recitation, word-by-word analysis and recitation checking. The phone on the right is the package itself, running on this page.</p>
+      <div class="install"><span>flutter pub add quran_library</span><button type="button" id="copyInstall">Copy</button></div>
+    </div>
+    <article class="md" id="md"><p class="loading">Rendering the README…</p></article>
+  </main>
+
+  <aside class="device-col" id="deviceCol" aria-label="Live quran_library">
+    <div class="synced" id="synced" aria-live="polite"><i></i><span>Live quran_library</span></div>
+    <div class="phone"><div class="phone-body"><div class="phone-screen" id="screen"></div></div></div>
+    <div class="phone-meta">
+      <span id="pg">page 1</span>
+      <label class="sync-toggle"><input type="checkbox" id="follow" checked> follow the docs</label>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dart.min.js"></script>
+<script type="module">
+import { QuranEmbed } from './shared/quran-embed.js'
+
+const $ = s => document.querySelector(s)
+const REPO = 'alheekmahlib/quran_library'
+const RAW = `https://raw.githubusercontent.com/${REPO}/main/README.md`
+
+const embed = new QuranEmbed($('#screen'), { page: 1, chrome: 'full', lang: 'en', mode: 'defaultMode', tajweed: false, title: 'Live quran_library' })
+embed.on('page', e => { $('#pg').textContent = `page ${e.page} · ${e.surahs.map(s => s.en).join(', ')}` })
+
+// ما يفعله الهاتف عند الوصول إلى كل قسم من README (المفتاح: معرّف العنوان).
+// الأقسام غير المذكورة لا تغيّر شيئًا.
+const SYNC = {
+  'features': { label: 'Features', page: 1 },
+  'quranlibraryscreen--the-full-mushaf': { label: 'QuranLibraryScreen', page: 2 },
+  'quranpagesscreen--one-page-or-a-range': { label: 'QuranPagesScreen · highlighting', highlight: ['2:255-2:257'], page: 42 },
+  'surahdisplayscreen--a-single-surah': { label: 'SurahDisplayScreen', surah: 18 },
+  'display-modes': { label: 'Display Modes', mode: 'singleScrollable', page: 50 },
+  'auto-scroll': { label: 'Auto-Scroll', page: 582 },
+  'navigation': { label: 'Navigation · jumpToSurah(18)', surah: 18 },
+  'search': { label: 'Search', page: 531 },
+  'bookmarks': { label: 'Bookmarks', page: 3 },
+  'tafsir--translation': { label: 'Tafsir & Translation', mode: 'ayahWithTafsirInline', page: 1 },
+  'tajweed-ayah-level': { label: 'Tajweed colors', tajweed: true, page: 2 },
+  'audio-playback': { label: 'Audio Playback', page: 1 },
+  'theming--styles': { label: 'Theming · isDark', dark: true, page: 50 }
+}
+const BASE = { mode: 'defaultMode', tajweed: false, dark: false, highlight: [] }
+let applied = { ...BASE }
+
+function apply(target) {
+  const want = { ...BASE, ...target }
+  if (want.dark !== applied.dark) embed.setDark(want.dark)
+  if (want.mode !== applied.mode) embed.setMode(want.mode)
+  if (want.tajweed !== applied.tajweed) embed.setTajweed(want.tajweed)
+  if (String(want.highlight) !== String(applied.highlight)) embed.highlight(want.highlight)
+  const delay = want.dark !== applied.dark || String(want.highlight) !== String(applied.highlight) ? 700 : 0
+  setTimeout(() => {
+    if (want.surah) embed.jumpToSurah(want.surah)
+    else if (want.page) embed.setPage(want.page)
+  }, delay)
+  applied = want
+}
+
+const slug = text => text.toLowerCase().trim().replace(/[ʿʾ'’]/g, '').replace(/[^\w\s-]/g, '').replace(/\s/g, '-')
+
+async function loadReadme() {
+  try {
+    const res = await fetch(RAW, { cache: 'no-cache' })
+    if (!res.ok) throw new Error(res.status)
+    return { text: await res.text(), live: true }
+  } catch {
+    return { text: await (await fetch('shared/README.fallback.md')).text(), live: false }
+  }
+}
+
+async function lastCommit() {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/commits?path=README.md&per_page=1`)
+    const [c] = await res.json()
+    return { sha: c.sha.slice(0, 7), date: new Date(c.commit.committer.date), url: c.html_url }
+  } catch { return null }
+}
+
+const { text, live } = await loadReadme()
+// نبدأ من «Features»: ما قبله شعارات وروابط لغات تعرضها واجهة الموقع بطريقتها
+const body = text.slice(Math.max(0, text.indexOf('## Features')))
+  .replace(/^## Table of Contents[\s\S]*?(?=^## )/m, '')
+$('#md').innerHTML = marked.parse(body, { gfm: true })
+
+// روابط وصور نسبية ← مستودع GitHub
+for (const a of $('#md').querySelectorAll('a[href]')) {
+  const href = a.getAttribute('href')
+  if (!/^(https?:|#|mailto:)/.test(href)) a.href = `https://github.com/${REPO}/blob/main/${href}`
+}
+
+// تجميع كل h2 مع محتواه في قسم، ومعرّفات للعناوين
+const md = $('#md')
+let section = null
+for (const node of [...md.childNodes]) {
+  if (node.tagName === 'H2') { section = document.createElement('section'); md.insertBefore(section, node) }
+  if (section) section.append(node)
+}
+const toc = []
+for (const h of md.querySelectorAll('h2, h3')) {
+  h.id = slug(h.textContent)
+  if (h.tagName === 'H2') h.parentElement.dataset.key = h.id
+  toc.push(`<a class="${h.tagName.toLowerCase()}" href="#${h.id}">${h.textContent}</a>`)
+}
+$('#toc').innerHTML = toc.join('')
+
+// تلوين الكود + زر «شغّل على الهاتف» لكل كتلة فيها شيء يمكن تنفيذه في العرض الحي
+const RUNNERS = [
+  [/jumpToPage\((\d+)\)/, m => ({ page: +m[1] }), m => `jumpToPage(${m[1]})`],
+  [/jumpToSurah\((\d+)\)/, m => ({ surah: +m[1] }), m => `jumpToSurah(${m[1]})`],
+  [/jumpToJoz\((\d+)\)/, m => ({ page: [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582][+m[1] - 1] }), m => `jumpToJoz(${m[1]})`],
+  [/setDisplayMode\(QuranDisplayMode\.(\w+)\)/, m => ({ mode: m[1] }), m => m[1]],
+  [/highlightedRangesText:\s*\['([^']+)'\]/, m => ({ highlight: [m[1]], surah: +m[1].split(':')[0] }), m => `highlight ${m[1]}`],
+  [/QuranPagesScreen\(parentContext: context, page: (\d+)\)/, m => ({ page: +m[1] }), m => `page ${m[1]}`],
+  [/isDark:\s*isDark|isDark: true/, () => ({ dark: true }), () => 'dark mode']
+]
+const play = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>'
+for (const pre of md.querySelectorAll('pre')) {
+  const code = pre.querySelector('code')
+  if (code) hljs.highlightElement(code)
+  const src = pre.textContent
+  for (const [re, make, label] of RUNNERS) {
+    const m = src.match(re)
+    if (!m) continue
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'run'
+    btn.innerHTML = `${play} Run · ${label(m)}`
+    btn.addEventListener('click', () => { $('#follow').checked = false; apply({ ...make(m) }); setSynced(`Run · ${label(m)}`) })
+    pre.append(btn)
+    break
+  }
+}
+
+// أزرار تجربة الأنماط الخمسة داخل قسم Display Modes
+const modesTable = md.querySelector('[data-key="display-modes"] table')
+if (modesTable) {
+  const row = document.createElement('div')
+  row.className = 'modes-try'
+  row.innerHTML = ['defaultMode', 'singleScrollable', 'dualPage', 'quranWithTafsirSide', 'ayahWithTafsirInline']
+    .map(m => `<button type="button" data-try="${m}">${m}</button>`).join('')
+  row.addEventListener('click', e => {
+    const b = e.target.closest('[data-try]')
+    if (!b) return
+    for (const x of row.children) x.classList.toggle('on', x === b)
+    $('#follow').checked = false
+    apply({ mode: b.dataset.try })
+    setSynced(`Display mode · ${b.dataset.try}`)
+  })
+  modesTable.after(row)
+}
+
+// مصدر الصفحة
+const commit = live ? await lastCommit() : null
+$('#source').innerHTML = live
+  ? `<span class="dot"></span>Rendered from <b>README.md</b> on <code>main</code>${commit ? ` · last change <a href="${commit.url}"><code>${commit.sha}</code></a> on ${commit.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}. Edit the README and this page follows.`
+  : `<span class="dot" style="background:#c98a1d"></span>GitHub is unreachable, so this is the copy of <b>README.md</b> from the last build.`
+
+// مزامنة الهاتف مع القسم المقروء
+function setSynced(label) { $('#synced').innerHTML = `<i></i><span>Showing <b>${label}</b></span>` }
+let current = null
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue
+    const key = e.target.dataset.key
+    for (const a of $('#toc').querySelectorAll('a')) a.classList.toggle('on', a.getAttribute('href') === `#${key}`)
+    if (key === current) continue
+    current = key
+    const cfg = SYNC[key]
+    if (cfg && $('#follow').checked) {
+      for (const s of md.querySelectorAll('section')) s.classList.toggle('sync-on', s === e.target)
+      apply(cfg)
+      setSynced(cfg.label)
+    }
+  }
+}, { rootMargin: '-35% 0px -60% 0px' })
+for (const s of md.querySelectorAll('section[data-key]')) io.observe(s)
+
+// بحث سريع في العناوين
+$('#q').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase()
+  for (const a of $('#toc').querySelectorAll('a')) a.classList.toggle('hidden', q && !a.textContent.toLowerCase().includes(q))
+})
+$('#q').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return
+  const hit = [...$('#toc').querySelectorAll('a:not(.hidden)')][0]
+  if (hit) location.hash = hit.getAttribute('href')
+})
+document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#q').focus() } })
+$('#copyInstall').addEventListener('click', async e => { await navigator.clipboard.writeText('flutter pub add quran_library'); e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy'), 1400) })
+$('#deviceCol').addEventListener('dblclick', () => $('#deviceCol').classList.toggle('min'))
+</script>
+</body>
+</html>

@@ -4,11 +4,14 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "sync": "node ../scripts/sync-package.mjs && node ../scripts/check-sync-map.mjs",
+    "build": "node ../scripts/check-sync-map.mjs && astro build && pagefind --site dist",
     "preview": "astro preview",
     "check:code": "node ../scripts/check-playground-code.mjs"
   },
   "dependencies": {
-    "astro": "^7.4.14"
+    "astro": "^7.4.14",
+    "github-slugger": "^2.0.0",
+    "pagefind": "^1.6.0"
   }
 }

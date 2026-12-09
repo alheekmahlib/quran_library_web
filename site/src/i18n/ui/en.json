@@ -7,7 +7,6 @@
   "nav.changelog": "Changelog",
   "nav.sections": "Site sections",
   "nav.language": "Language",
-
   "opts.label": "Package options",
   "opts.appearance": "Appearance",
   "opts.light": "Light",
@@ -35,7 +34,6 @@
   "opts.audio.play": "Play",
   "opts.audio.stop": "Stop",
   "opts.reset": "Reset",
-
   "mode.defaultMode": "Swipeable pages",
   "mode.defaultMode.sub": "Two pages on wide screens",
   "mode.singleScrollable": "Vertical scroll",
@@ -46,7 +44,6 @@
   "mode.quranWithTafsirSide.sub": "A tafsir panel next to the page",
   "mode.ayahWithTafsirInline": "Ayah, then tafsir",
   "mode.ayahWithTafsirInline.sub": "Tafsir under each ayah",
-
   "stage.label": "Live view",
   "stage.device": "Device size",
   "stage.phone": "Phone",
@@ -57,7 +54,6 @@
   "stage.live": "quran_library, live",
   "stage.loading": "Loading the Mushaf…",
   "stage.frameTitle": "Live quran_library view",
-
   "code.label": "Matching code",
   "code.copy": "Copy",
   "code.copied": "Copied",
@@ -67,7 +63,6 @@
   "code.c.tajweed": "Users can also toggle it from the Tajweed button in the top bar",
   "code.c.navigate": "Navigate from anywhere in your app",
   "code.c.audio": "Play one ayah (false continues the surah; heavy on the web)",
-
   "quick.title": "From the playground to your app in three steps",
   "quick.p1": "Every change you make here writes the matching code. Copy it into your app and you get the same screen you see.",
   "quick.p2": "Each parameter is described in the docs, which are generated from the package README, so they match the latest release.",
@@ -77,11 +72,26 @@
   "quick.pages": "bundled pages",
   "quick.modes": "display modes",
   "quick.platforms": "platforms",
-
   "footer.license": "quran_library · MIT license",
   "footer.fonts": "Mushaf fonts: King Fahd Complex for the Printing of the Holy Quran",
-
-  "docs.soon.title": "The docs are being built",
-  "docs.soon.body": "The docs pages are generated from the package README in the next phase. Until then, read the README on GitHub.",
-  "docs.soon.cta": "Open the README"
+  "docs.title": "Docs",
+  "docs.overview": "Overview",
+  "docs.onThisPage": "On this page",
+  "docs.sections": "Docs sections",
+  "docs.untranslated": "This section is not translated yet, so it is shown in English as in the README.",
+  "docs.source": "Generated from the README of version",
+  "docs.edit": "Edit the README",
+  "docs.prev": "Previous",
+  "docs.next": "Next",
+  "docs.phone": "Live phone",
+  "docs.follow": "Follows the docs",
+  "docs.follow.hint": "The phone changes when you reach a section that explains something it can show",
+  "docs.run": "Run",
+  "docs.showing": "Showing",
+  "docs.showPhone": "Phone",
+  "docs.hidePhone": "Hide",
+  "docs.search": "Search the docs",
+  "docs.searchHint": "Press / to search",
+  "changelog.title": "Changelog",
+  "changelog.intro": "From the package CHANGELOG as published on pub.dev."
 }

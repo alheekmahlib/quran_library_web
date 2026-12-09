@@ -3,20 +3,20 @@ import { LIBRARY_VERSION, LINKS, READY_LANGS, type Lang } from '../config/site.t
 import { useT } from '../i18n/index.ts'
 import Logo from './Logo.astro'
 
-interface Props { lang: Lang; path: string; active?: 'playground' | 'docs' }
+interface Props { lang: Lang; path: string; active?: 'playground' | 'docs' | 'changelog' }
 const { lang, path, active } = Astro.props
 const t = useT(lang)
 ---
 <header class="top">
-  <a class="brand" href={`/${lang}/`}>
+  <a class="brand" href={`/${lang}/`} data-astro-reload>
     <Logo />
     <span>{t('site.title')}</span>
     <small class="mono">quran_library {LIBRARY_VERSION}</small>
   </a>
   <nav class="nav" aria-label={t('nav.sections')}>
-    <a href={`/${lang}/`} aria-current={active === 'playground' ? 'page' : undefined}>{t('nav.playground')}</a>
+    <a href={`/${lang}/`} aria-current={active === 'playground' ? 'page' : undefined} data-astro-reload>{t('nav.playground')}</a>
     <a href={`/${lang}/docs/`} aria-current={active === 'docs' ? 'page' : undefined}>{t('nav.docs')}</a>
-    <a href={LINKS.changelog}>{t('nav.changelog')}</a>
+    <a href={`/${lang}/changelog/`} aria-current={active === 'changelog' ? 'page' : undefined}>{t('nav.changelog')}</a>
   </nav>
   <div class="end">
     <a class="ghost hide-s" href={LINKS.github}>GitHub</a>
@@ -29,6 +29,7 @@ const t = useT(lang)
           lang={l.code}
           aria-current={l.code === lang ? 'true' : undefined}
           data-keep-query
+          data-astro-reload
         >{l.code === 'ar' ? 'ع' : l.code.toUpperCase()}</a>
       ))}
     </div>
@@ -36,10 +37,12 @@ const t = useT(lang)
 </header>
 
 <script>
-  // تبديل اللغة يحافظ على إعداد المختبر الحالي (?page=…&mode=…)
-  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-keep-query]')) {
-    a.addEventListener('click', () => { a.href = a.pathname + location.search })
-  }
+  // تبديل اللغة يحافظ على إعداد المختبر (?page=…&mode=…) وعلى القسم الحالي (#…).
+  // تفويض على document لأن الترويسة تُستبدل عند التنقل داخل التوثيق.
+  document.addEventListener('click', e => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-keep-query]')
+    if (a) a.href = a.pathname + location.search + location.hash
+  }, true)
 </script>
 
 <style>

@@ -9,7 +9,7 @@ interface Props {
   description: string
   /** المسار بعد /<lang>/ لروابط اللغات البديلة، مثل '' أو 'docs/' */
   path?: string
-  active?: 'playground' | 'docs'
+  active?: 'playground' | 'docs' | 'changelog'
 }
 const { lang, title, description, path = '', active } = Astro.props
 const info = langInfo(lang)

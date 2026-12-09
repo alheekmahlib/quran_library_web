@@ -1,0 +1,36 @@
+---
+// سجل التغييرات من CHANGELOG الحزمة (يولّده scripts/sync-package.mjs).
+import Base from '../../layouts/Base.astro'
+import '../../styles/prose.css'
+import { Content } from '../../content/changelog.md'
+import { LINKS, READY_LANGS, type Lang } from '../../config/site.ts'
+import { useT } from '../../i18n/index.ts'
+import meta from '../../generated/docs-meta.json'
+
+export function getStaticPaths() {
+  return READY_LANGS.map(l => ({ params: { lang: l.code } }))
+}
+const lang = Astro.params.lang as Lang
+const t = useT(lang)
+---
+<Base lang={lang} title={`${t('changelog.title')} · quran_library`} description={t('changelog.intro')} path="changelog/" active="changelog">
+  <main class="log">
+    <header>
+      <h1>{t('changelog.title')}</h1>
+      <p>{t('changelog.intro')} <a href={LINKS.changelog} class="mono">pub.dev</a></p>
+    </header>
+    <article class="prose" lang="en" dir="ltr" data-pagefind-ignore>
+      <Content />
+    </article>
+    <footer class="source">quran_library <a href={meta.source} class="mono">{meta.version}</a></footer>
+  </main>
+</Base>
+
+<style>
+  .log { max-width: 780px; margin: 0 auto; padding: 40px 24px 72px }
+  header h1 { margin: 0 0 8px; font-size: 32px }
+  header p { margin: 0 0 32px; color: var(--ink-2) }
+  .log :global(.prose h2) { padding-top: 20px; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 19px }
+  .log :global(.prose h2:first-child) { margin-top: 0 }
+  .source { margin-top: 40px; font-size: 13px; color: var(--ink-3) }
+</style>

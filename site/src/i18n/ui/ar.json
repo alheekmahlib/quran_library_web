@@ -7,7 +7,6 @@
   "nav.changelog": "سجل التغييرات",
   "nav.sections": "أقسام الموقع",
   "nav.language": "اللغة",
-
   "opts.label": "خيارات المكتبة",
   "opts.appearance": "المظهر",
   "opts.light": "فاتح",
@@ -35,7 +34,6 @@
   "opts.audio.play": "شغّل",
   "opts.audio.stop": "إيقاف",
   "opts.reset": "إعادة الضبط",
-
   "mode.defaultMode": "صفحات تُقلَّب",
   "mode.defaultMode.sub": "صفحتان على الشاشة العريضة",
   "mode.singleScrollable": "تمرير عمودي",
@@ -46,7 +44,6 @@
   "mode.quranWithTafsirSide.sub": "لوحة تفسير بجانب الصفحة",
   "mode.ayahWithTafsirInline": "آية ثم تفسيرها",
   "mode.ayahWithTafsirInline.sub": "التفسير تحت كل آية",
-
   "stage.label": "العرض الحي",
   "stage.device": "حجم الجهاز",
   "stage.phone": "هاتف",
@@ -57,7 +54,6 @@
   "stage.live": "quran_library حيّة",
   "stage.loading": "يُحمَّل المصحف…",
   "stage.frameTitle": "عرض حي لمكتبة quran_library",
-
   "code.label": "الكود المقابل",
   "code.copy": "نسخ",
   "code.copied": "نُسخ",
@@ -67,7 +63,6 @@
   "code.c.tajweed": "يُبدَّل أيضًا من زر التجويد في الشريط العلوي",
   "code.c.navigate": "التنقل من أي مكان في تطبيقك",
   "code.c.audio": "تشغيل آية واحدة (false يتابع السورة، وهو ثقيل على الويب)",
-
   "quick.title": "من المختبر إلى تطبيقك في ثلاث خطوات",
   "quick.p1": "كل ما تغيّره في المختبر يكتب الكود المقابل له. انسخه وضعه في تطبيقك، فتحصل على الشاشة نفسها التي تراها.",
   "quick.p2": "تفاصيل كل معامل في التوثيق، وهو يُولَّد من ملف README نفسه، فلا يتأخر عن آخر إصدار.",
@@ -77,11 +72,26 @@
   "quick.pages": "صفحة مضمّنة",
   "quick.modes": "أنماط عرض",
   "quick.platforms": "منصات",
-
   "footer.license": "quran_library · رخصة MIT",
   "footer.fonts": "خطوط المصحف: مجمع الملك فهد لطباعة المصحف الشريف",
-
-  "docs.soon.title": "التوثيق قيد البناء",
-  "docs.soon.body": "صفحات التوثيق تُولَّد من README الحزمة، وهي في المرحلة التالية. إلى ذلك الحين، اقرأ README على GitHub.",
-  "docs.soon.cta": "افتح README"
+  "docs.title": "التوثيق",
+  "docs.overview": "نظرة عامة",
+  "docs.onThisPage": "في هذه الصفحة",
+  "docs.sections": "أقسام التوثيق",
+  "docs.untranslated": "هذا القسم لم يُترجم إلى العربية بعد، فيظهر بالإنجليزية كما في README.",
+  "docs.source": "مولَّد من README الإصدار",
+  "docs.edit": "عدّل README",
+  "docs.prev": "السابق",
+  "docs.next": "التالي",
+  "docs.phone": "الهاتف الحي",
+  "docs.follow": "يتبع القراءة",
+  "docs.follow.hint": "يتغير الهاتف حين تصل إلى قسم يشرح شيئًا يمكن عرضه",
+  "docs.run": "شغّل",
+  "docs.showing": "يعرض الآن",
+  "docs.showPhone": "الهاتف",
+  "docs.hidePhone": "إخفاء",
+  "docs.search": "ابحث في التوثيق",
+  "docs.searchHint": "اضغط / للبحث",
+  "changelog.title": "سجل التغييرات",
+  "changelog.intro": "من CHANGELOG الحزمة كما نُشر على pub.dev."
 }

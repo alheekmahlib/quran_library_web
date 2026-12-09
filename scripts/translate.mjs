@@ -1,16 +1,18 @@
 // يترجم أقسام التوثيق الإنجليزية (المولّدة من README) إلى بقية لغات الموقع.
 // لا يترجم إلا القسم الذي لا ترجمة له أو تغيّرت بصمة أصله (sourceHash).
 //
-//   node scripts/translate.mjs                    ترجمة آلية بـ Claude API (ANTHROPIC_API_KEY)
+//   node scripts/translate.mjs                    ترجمة آلية بـ Cloudflare Workers AI (CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN)
 //   node scripts/translate.mjs --lang ar,tr       لغات بعينها
 //   node scripts/translate.mjs --check            يعدّ الأقسام القديمة، ويخرج بـ 1 إن وُجدت
 //   node scripts/translate.mjs --export DIR       يكتب النصوص المطلوبة إلى DIR/<lang>/<name>.md لترجمتها يدويًا
 //   node scripts/translate.mjs --import DIR       يتحقق من ترجمات DIR/<lang>/<name>.md ويكتبها في الموقع
+//   --section license,tafsir                      أقسام بعينها
 //   --force                                       أعد الترجمة حتى إن كانت حديثة
+//   TRANSLATE_MODEL=@cf/...                        نموذج آخر من كتالوج Workers AI (الافتراضي Gemma 4)
 //
 // كتل الكود لا تُرسل للترجمة: تُستبدل بعلامة <!--code:N--> ثم تُعاد كما هي.
 // العناوين تحمل معرّفاتها الإنجليزية {#id} حتى تبقى الروابط وجدول المحتويات ومزامنة الهاتف واحدة في كل اللغات.
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -36,6 +38,7 @@ const LANGUAGES = {
 const { values: args } = parseArgs({
   options: {
     lang: { type: 'string' },
+    section: { type: 'string' },
     check: { type: 'boolean', default: false },
     export: { type: 'string' },
     import: { type: 'string' },
@@ -97,9 +100,11 @@ function mask(body) {
   return { text: out.join('\n').trim(), blocks, ids }
 }
 
+const only = args.section?.split(',').map(s => s.trim())
+
 function sections() {
   return readdirSync(join(docsDir, 'en'))
-    .filter(f => f.endsWith('.md'))
+    .filter(f => f.endsWith('.md') && (!only || only.includes(f.slice(0, -3))))
     .map(f => {
       const name = f.slice(0, -3)
       const { data, body } = parseFile(join(docsDir, 'en', f))
@@ -176,41 +181,76 @@ ${terms}
 Write natural, plain technical prose a developer would expect in ${LANGUAGES[lang]}. Keep the meaning complete; do not add explanations that are not in the source.`
 }
 
-async function translateWithClaude(todo) {
-  if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
-    console.error('ضع ANTHROPIC_API_KEY في البيئة، أو ترجم يدويًا بـ --export ثم --import')
+// Gemma 4 متاح في خطة Workers المجانية (10,000 Neuron يوميًا)، ويكفي لترجمة كل الأقسام إلى لغتين أو ثلاث في اليوم.
+// التحديثات العادية تمس قسمًا أو قسمين فتستهلك أقل من ذلك بكثير.
+const MODEL = process.env.TRANSLATE_MODEL || '@cf/google/gemma-4-26b-a4b-it'
+
+/** يستخرج نص الرد أيًّا كان شكل استجابة النموذج */
+function replyText(result) {
+  if (typeof result?.response === 'string') return result.response
+  const choice = result?.choices?.[0]
+  if (choice) {
+    if (choice.finish_reason === 'length') throw new Error('انقطع الرد عند حد الطول')
+    return choice.message?.content ?? ''
+  }
+  if (typeof result?.output_text === 'string') return result.output_text
+  throw new Error(`شكل رد غير متوقع: ${JSON.stringify(result).slice(0, 200)}`)
+}
+
+/** يزيل سياج ```markdown الذي تلف به بعض النماذج الرد كله */
+const unfence = text => text.trim().replace(/^```(?:markdown|md)?\n([\s\S]*?)\n```$/, '$1')
+
+async function runModel(account, token, system, user) {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${MODEL}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
+        max_tokens: 16000,
+        temperature: 0.2
+      })
+    })
+    const json = await res.json().catch(() => ({}))
+    if (res.ok && json.success !== false) return unfence(replyText(json.result))
+    const detail = json.errors?.map(e => `${e.code} ${e.message}`).join('؛ ') || res.statusText
+    // ازدحام مؤقت: أعد المحاولة. نفاد الحصة اليومية أو خطأ في الطلب: توقف.
+    if ((res.status === 429 || res.status >= 500) && !/neuron|daily|quota/i.test(detail) && attempt < 4) {
+      await new Promise(r => setTimeout(r, attempt * 15000))
+      continue
+    }
+    throw new Error(`${res.status} ${detail}`)
+  }
+}
+
+async function translateWithWorkersAI(todo) {
+  const account = process.env.CLOUDFLARE_ACCOUNT_ID
+  const token = process.env.CLOUDFLARE_API_TOKEN
+  if (!account || !token) {
+    console.error('ضع CLOUDFLARE_ACCOUNT_ID وCLOUDFLARE_API_TOKEN (بصلاحية Workers AI Read) في البيئة، أو ترجم يدويًا بـ --export ثم --import')
     process.exit(1)
   }
-  const { default: Anthropic } = await import(siteRequire.resolve('@anthropic-ai/sdk'))
-  const client = new Anthropic()
+  console.log(`النموذج: ${MODEL}`)
   let failed = 0
   for (const [lang, list] of todo) {
     const system = systemPrompt(lang)
     for (const section of list) {
       process.stdout.write(`${lang}/${section.name} … `)
       try {
-        const stream = client.beta.messages.stream({
-          model: 'claude-opus-5-5',
-          max_tokens: 64000,
-          output_config: { effort: 'high' },
-          // إن رفضت مصنّفات الأمان طلبًا، يعيده الخادم على نموذج بديل في الاستدعاء نفسه
-          betas: ['server-side-fallback-2026-07-01'],
-          fallbacks: 'default',
-          // تعليمات اللغة ثابتة لكل أقسامها، فتُخزَّن مؤقتًا بين الطلبات
-          system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
-          messages: [{ role: 'user', content: sourceFor(section) }]
-        })
-        const message = await stream.finalMessage()
-        if (message.stop_reason === 'refusal') throw new Error('رفض الطلب')
-        if (message.stop_reason === 'max_tokens') throw new Error('انقطع الرد عند حد الطول')
-        const text = message.content.filter(b => b.type === 'text').map(b => b.text).join('')
-        const problems = validate(section, text)
+        // محاولة ثانية إن خالف الرد بنية الأصل: النماذج الصغيرة تخطئ أحيانًا في علامة أو معرّف
+        let problems = []
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          const text = await runModel(account, token, system, sourceFor(section))
+          problems = validate(section, text)
+          if (!problems.length) { write(section, lang, text); break }
+        }
         if (problems.length) throw new Error(problems.join('؛ '))
-        write(section, lang, text)
         console.log('✓')
       } catch (err) {
         failed++
-        console.log(`✗ ${err instanceof Anthropic.APIError ? `${err.status ?? ''} ${err.message}` : err.message}`)
+        console.log(`✗ ${err.message}`)
+        // الحصة اليومية نفدت: لا فائدة من بقية الأقسام اليوم
+        if (/neuron|daily|quota|4006/i.test(err.message)) { console.error('نفدت حصة Workers AI المجانية لليوم؛ يكمل التشغيل التالي ما بقي.'); process.exit(1) }
       }
     }
   }
@@ -221,6 +261,12 @@ async function translateWithClaude(todo) {
 
 const all = sections()
 const todo = langs.map(l => [l, all.filter(s => pending(s, l))]).filter(([, list]) => list.length)
+
+// ترجمات بقيت بعد أن حُذف قسمها أو أُعيدت تسميته في README: لا تُعرض، وتُحذف عند الترجمة
+const english = new Set(readdirSync(join(docsDir, 'en')))
+const orphans = only ? [] : langs.flatMap(l => existsSync(join(docsDir, l))
+  ? readdirSync(join(docsDir, l)).filter(f => f.endsWith('.md') && !english.has(f)).map(f => join(l, f))
+  : [])
 
 if (args.import) {
   let failed = 0
@@ -244,10 +290,11 @@ if (args.import) {
   console.log(`كُتب ${todo.reduce((n, [, l]) => n + l.length, 0)} قسمًا في ${args.export}`)
 } else if (args.check) {
   for (const [lang, list] of todo) console.log(`${lang}: ${list.map(s => s.name).join(', ')}`)
+  if (orphans.length) console.log(`بلا أصل: ${orphans.join(', ')}`)
   if (!todo.length) console.log('✓ كل الترجمات حديثة')
   process.exit(todo.length ? 1 : 0)
-} else if (!todo.length) {
-  console.log('✓ كل الترجمات حديثة')
 } else {
-  await translateWithClaude(todo)
+  for (const f of orphans) { rmSync(join(docsDir, f)); console.log(`حُذف ${f} (لا أصل له)`) }
+  if (!todo.length) console.log('✓ كل الترجمات حديثة')
+  else await translateWithWorkersAI(todo)
 }

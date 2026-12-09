@@ -3,6 +3,9 @@
 //   node scripts/sync-package.mjs              ← آخر إصدار منشور
 //   node scripts/sync-package.mjs --version 5.0.1
 //   node scripts/sync-package.mjs --local ~/.pub-cache/hosted/pub.dev/quran_library-5.0.1   ← بلا شبكة
+//   node scripts/sync-package.mjs --ref main   ← README من فرع في GitHub قبل نشره (قناة المعاينة next)
+//
+// مع --ref يُولَّد التوثيق وحده: العرض الحي يبقى على آخر إصدار منشور، لأن الفرع قد يحمل رقمًا لم يُنشر بعد.
 //
 // الناتج (لا يُحرَّر يدويًا):
 //   site/src/content/docs/en/<slug>.md   قسم لكل عنصر رئيسي في فهرس README
@@ -30,6 +33,16 @@ const args = process.argv.slice(2)
 const arg = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined }
 
 async function obtainPackage() {
+  const ref = arg('--ref')
+  if (ref) {
+    const dir = mkdtempSync(join(tmpdir(), 'quran_library-'))
+    for (const file of ['README.md', 'CHANGELOG.md', 'pubspec.yaml']) {
+      const res = await fetch(`https://raw.githubusercontent.com/alheekmahlib/quran_library/${encodeURIComponent(ref)}/${file}`)
+      if (!res.ok) throw new Error(`تعذّر جلب ${file} من ${ref}: ${res.status}`)
+      writeFileSync(join(dir, file), await res.text())
+    }
+    return { dir, version: readVersion(dir), ref, cleanup: () => rmSync(dir, { recursive: true, force: true }) }
+  }
   const local = arg('--local')
   if (local) {
     const dir = local.replace(/^~/, process.env.HOME)
@@ -167,16 +180,18 @@ try {
   mkdirSync(join(site, 'src', 'generated'), { recursive: true })
   writeFileSync(join(site, 'src', 'generated', 'docs-meta.json'), JSON.stringify({
     version,
-    source: `https://pub.dev/packages/quran_library/versions/${version}`,
+    source: pkg.ref ? `${REPO}/blob/${pkg.ref}/README.md` : `https://pub.dev/packages/quran_library/versions/${version}`,
     sections: sections.map(({ slug, title, anchor, order }) => ({ slug, title, anchor, order })),
     headings: headingIndex
   }, null, 2) + '\n')
 
-  // رقم الإصدار في الموقع والعرض الحي
+  // رقم الإصدار في الموقع والعرض الحي (ليس مع --ref: العرض الحي يحتاج إصدارًا منشورًا)
+  if (!pkg.ref) {
   const siteTs = join(site, 'src', 'config', 'site.ts')
   writeFileSync(siteTs, readFileSync(siteTs, 'utf8').replace(/LIBRARY_VERSION = '[^']*'/, `LIBRARY_VERSION = '${version}'`))
   const pubspec = join(root, 'embed', 'pubspec.yaml')
   writeFileSync(pubspec, readFileSync(pubspec, 'utf8').replace(/^(\s+quran_library:\s*).*$/m, `$1${version}`))
+  }
 
   console.log(`✓ quran_library ${version}: ${sections.length} أقسام، ${headingIndex.length} عنوانًا`)
   for (const s of sections) console.log(`  ${String(s.order).padStart(2)}. ${s.slug}  ←  ${s.title}`)

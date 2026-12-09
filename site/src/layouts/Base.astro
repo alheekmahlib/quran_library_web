@@ -16,14 +16,14 @@ const info = langInfo(lang)
 const site = Astro.site?.toString().replace(/\/$/, '') ?? ''
 ---
 <!doctype html>
-<html lang={lang} dir={info.dir}>
+<html lang={info.tag} dir={info.dir}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{title}</title>
   <meta name="description" content={description}>
   <link rel="canonical" href={`${site}/${lang}/${path}`}>
-  {READY_LANGS.map(l => <link rel="alternate" hreflang={l.code} href={`${site}/${l.code}/${path}`}>)}
+  {READY_LANGS.map(l => <link rel="alternate" hreflang={l.tag} href={`${site}/${l.code}/${path}`}>)}
   <link rel="alternate" hreflang="x-default" href={`${site}/ar/${path}`}>
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>

@@ -95,5 +95,7 @@
   "changelog.title": "سجل التغييرات",
   "changelog.intro": "من CHANGELOG الحزمة كما نُشر على pub.dev.",
   "stage.error": "لم يُحمَّل العرض الحي. تأكد من الاتصال ثم أعد المحاولة.",
-  "stage.retry": "أعد المحاولة"
+  "stage.retry": "أعد المحاولة",
+  "docs.machine": "تُرجمت هذه الصفحة آليًا من الأصل الإنجليزي ولم تُراجع بعد.",
+  "docs.readOriginal": "اقرأ الأصل"
 }

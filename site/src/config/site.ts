@@ -9,26 +9,34 @@ export interface LangInfo {
   code: Lang
   name: string // اسم اللغة بلغتها
   dir: 'rtl' | 'ltr'
-  /** هل نصوص الواجهة جاهزة؟ اللغات غير الجاهزة لا تُبنى لها صفحات بعد (المرحلة 4). */
+  /** وسم اللغة في HTML (BCP 47)؛ يختلف عن الرمز في الكردية السورانية: ckb */
+  tag: string
+  /** لغة Intl لتنسيق الأرقام (أرقام عربية مشرقية في العربية والكردية) */
+  locale: string
+  /** هل نصوص الواجهة جاهزة؟ اللغة غير الجاهزة لا تُبنى لها صفحات. */
   ready: boolean
 }
 
 export const LANGS: LangInfo[] = [
-  { code: 'ar', name: 'العربية', dir: 'rtl', ready: true },
-  { code: 'en', name: 'English', dir: 'ltr', ready: true },
-  { code: 'bn', name: 'বাংলা', dir: 'ltr', ready: false },
-  { code: 'id', name: 'Bahasa Indonesia', dir: 'ltr', ready: false },
-  { code: 'ur', name: 'اردو', dir: 'rtl', ready: false },
-  { code: 'tr', name: 'Türkçe', dir: 'ltr', ready: false },
-  { code: 'ku', name: 'Kurdî', dir: 'rtl', ready: false },
-  { code: 'ms', name: 'Bahasa Malaysia', dir: 'ltr', ready: false },
-  { code: 'es', name: 'Español', dir: 'ltr', ready: false }
+  { code: 'ar', name: 'العربية', dir: 'rtl', tag: 'ar', locale: 'ar-u-nu-arab', ready: true },
+  { code: 'en', name: 'English', dir: 'ltr', tag: 'en', locale: 'en', ready: true },
+  { code: 'bn', name: 'বাংলা', dir: 'ltr', tag: 'bn', locale: 'bn', ready: true },
+  { code: 'id', name: 'Bahasa Indonesia', dir: 'ltr', tag: 'id', locale: 'id', ready: true },
+  { code: 'ur', name: 'اردو', dir: 'rtl', tag: 'ur', locale: 'ur', ready: true },
+  { code: 'tr', name: 'Türkçe', dir: 'ltr', tag: 'tr', locale: 'tr', ready: true },
+  // الكردية السورانية بالحرف العربي (ckb في معايير اللغات)
+  { code: 'ku', name: 'کوردی', dir: 'rtl', tag: 'ckb', locale: 'ckb', ready: true },
+  { code: 'ms', name: 'Bahasa Malaysia', dir: 'ltr', tag: 'ms', locale: 'ms', ready: true },
+  { code: 'es', name: 'Español', dir: 'ltr', tag: 'es', locale: 'es', ready: true }
 ]
 
 export const READY_LANGS = LANGS.filter(l => l.ready)
 export const DEFAULT_LANG: Lang = 'ar'
 
 export const langInfo = (code: string): LangInfo => LANGS.find(l => l.code === code) ?? LANGS[0]
+
+/** وسم HTML للغة من رمزها */
+export const langTag = (code: string) => langInfo(code).tag
 
 export const LINKS = {
   github: 'https://github.com/alheekmahlib/quran_library',

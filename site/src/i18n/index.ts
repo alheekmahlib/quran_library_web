@@ -1,9 +1,16 @@
 import ar from './ui/ar.json'
+import bn from './ui/bn.json'
 import en from './ui/en.json'
+import es from './ui/es.json'
+import id from './ui/id.json'
+import ku from './ui/ku.json'
+import ms from './ui/ms.json'
+import tr from './ui/tr.json'
+import ur from './ui/ur.json'
 import type { Lang } from '../config/site.ts'
 
-// اللغات غير المترجمة بعد تأخذ نصوص الإنجليزية (المرحلة 4 تكمل البقية)
-const DICTS: Partial<Record<Lang, Record<string, string>>> = { ar, en }
+// الإنجليزية هي المرجع: مفتاح ناقص في لغة يأخذ نصه الإنجليزي (scripts/check-i18n.mjs يمنع ذلك في البناء)
+const DICTS: Record<Lang, Record<string, string>> = { ar, bn, en, es, id, ku, ms, tr, ur }
 
 export type UIKey = keyof typeof en
 

@@ -1,6 +1,7 @@
 import { createReadStream, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig } from 'astro/config'
+import { satteri } from '@astrojs/markdown-satteri'
 
 /**
  * خادم Vite المحلي يرسل ملفات .gz مع Content-Encoding: gzip، فيفكّها المتصفح،
@@ -27,6 +28,11 @@ export default defineConfig({
   site: 'https://quran-library.vexaltech.dev',
   trailingSlash: 'always',
   build: { format: 'directory' },
-  markdown: { shikiConfig: { theme: 'github-dark-dimmed', wrap: false } },
+  markdown: {
+    shikiConfig: { theme: 'github-dark-dimmed', wrap: false },
+    // «## نص {#id}»: الترجمات تحمل معرّفات العناوين الإنجليزية (scripts/translate.mjs)،
+    // فتبقى الروابط وجدول المحتويات ومزامنة الهاتف واحدة في كل اللغات
+    processor: satteri({ features: { attributes: true } })
+  },
   vite: { plugins: [rawEmbedGzip] }
 })

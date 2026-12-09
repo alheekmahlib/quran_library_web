@@ -6,7 +6,7 @@ import Base from '../../../layouts/Base.astro'
 import '../../../styles/prose.css'
 import DocsPhone from '../../../components/DocsPhone.astro'
 import DocsSearch from '../../../components/DocsSearch.astro'
-import { LINKS, READY_LANGS, langInfo, type Lang } from '../../../config/site.ts'
+import { LINKS, READY_LANGS, langInfo, langTag, type Lang } from '../../../config/site.ts'
 import { useT } from '../../../i18n/index.ts'
 import { getDocs, type DocPage } from '../../../lib/docs.ts'
 import meta from '../../../generated/docs-meta.json'
@@ -33,7 +33,7 @@ const href = (d: DocPage) => `/${lang}/docs/${d.slug ? `${d.slug}/` : ''}`
 const title = doc.slug ? doc.title : t('docs.overview')
 const contentLang = doc.translated ? lang : 'en'
 const contentDir = langInfo(contentLang).dir
-const num = new Intl.NumberFormat(lang === 'ar' ? 'ar-u-nu-arab' : lang)
+const num = new Intl.NumberFormat(langInfo(lang).locale)
 ---
 <Base lang={lang} title={`${title} · quran_library`} description={`${title} — quran_library ${meta.version}`} path={`docs/${doc.slug ? `${doc.slug}/` : ''}`} active="docs">
   <ClientRouter slot="head" />
@@ -43,7 +43,7 @@ const num = new Intl.NumberFormat(lang === 'ar' ? 'ar-u-nu-arab' : lang)
       <ol class="sections">
         {docs.map(d => (
           <li>
-            <a href={href(d)} aria-current={d === doc ? 'page' : undefined} lang={d.translated ? lang : 'en'}>
+            <a href={href(d)} aria-current={d === doc ? 'page' : undefined} lang={langTag(d.translated ? lang : 'en')}>
               <span class="n">{d.slug ? num.format(d.order) : '·'}</span>
               <span>{d.slug ? d.title : t('docs.overview')}</span>
             </a>
@@ -59,8 +59,11 @@ const num = new Intl.NumberFormat(lang === 'ar' ? 'ar-u-nu-arab' : lang)
       </details>
 
       {!doc.translated && lang !== 'en' && <p class="notice">{t('docs.untranslated')}</p>}
+      {doc.translated && doc.entry.data.machine && (
+        <p class="notice" data-pagefind-ignore>{t('docs.machine')} <a href={`/en/docs/${doc.slug ? `${doc.slug}/` : ''}`} hreflang="en">{t('docs.readOriginal')}</a></p>
+      )}
 
-      <article class="prose" lang={contentLang} dir={contentDir} data-doc-key={doc.key} data-pagefind-body>
+      <article class="prose" lang={langTag(contentLang)} dir={contentDir} data-doc-key={doc.key} data-pagefind-body>
         <h1>{doc.slug ? doc.title : `quran_library — ${t('docs.overview')}`}</h1>
         <Content />
         {!doc.slug && (
@@ -83,7 +86,7 @@ const num = new Intl.NumberFormat(lang === 'ar' ? 'ar-u-nu-arab' : lang)
 
     <div class="aside">
       {toc.length > 1 && (
-        <nav class="toc" aria-label={t('docs.onThisPage')} lang={contentLang} dir={contentDir}>
+        <nav class="toc" aria-label={t('docs.onThisPage')} lang={langTag(contentLang)} dir={contentDir}>
           <h2>{t('docs.onThisPage')}</h2>
           <ol>{toc.map(h => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
         </nav>

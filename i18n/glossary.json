@@ -1,0 +1,28 @@
+{
+  "$comment": "مصطلحات ثابتة يلتزم بها scripts/translate.mjs في كل لغة. keep: يبقى كما هو في كل اللغات. terms: المصطلح الإنجليزي ← مقابله المعتمد.",
+  "keep": [
+    "quran_library", "Flutter", "Dart", "pub.dev", "GitHub", "GetStorage", "GetX", "pubspec.yaml",
+    "QuranLibrary", "QuranLibraryScreen", "QuranPagesScreen", "SurahDisplayScreen", "QuranCtrl",
+    "QuranDisplayMode", "TasmeeCtrl", "AudioCtrl", "WordAudio", "Android", "iOS", "macOS", "Windows", "Linux", "Web",
+    "MIT", "API", "README", "CHANGELOG"
+  ],
+  "terms": {
+    "Quran": { "ar": "القرآن", "bn": "কুরআন", "id": "Al-Qur'an", "ur": "قرآن", "tr": "Kur'an", "ku": "قورئان", "ms": "al-Quran", "es": "Corán" },
+    "Holy Quran": { "ar": "القرآن الكريم", "bn": "পবিত্র কুরআন", "id": "Al-Qur'an Al-Karim", "ur": "قرآن کریم", "tr": "Kur'an-ı Kerim", "ku": "قورئانی پیرۆز", "ms": "al-Quran al-Karim", "es": "Sagrado Corán" },
+    "Mushaf": { "ar": "المصحف", "bn": "মুসহাফ", "id": "Mushaf", "ur": "مصحف", "tr": "Mushaf", "ku": "موسحەف", "ms": "Mushaf", "es": "Mushaf" },
+    "surah": { "ar": "سورة", "bn": "সূরা", "id": "surah", "ur": "سورت", "tr": "sure", "ku": "سوورەت", "ms": "surah", "es": "sura" },
+    "ayah": { "ar": "آية", "bn": "আয়াত", "id": "ayat", "ur": "آیت", "tr": "ayet", "ku": "ئایەت", "ms": "ayat", "es": "aleya" },
+    "juz": { "ar": "جزء", "bn": "পারা", "id": "juz", "ur": "پارہ", "tr": "cüz", "ku": "جوزء", "ms": "juzuk", "es": "yuz" },
+    "hizb": { "ar": "حزب", "bn": "হিযব", "id": "hizb", "ur": "حزب", "tr": "hizb", "ku": "حیزب", "ms": "hizb", "es": "hizb" },
+    "tafsir": { "ar": "تفسير", "bn": "তাফসীর", "id": "tafsir", "ur": "تفسیر", "tr": "tefsir", "ku": "تەفسیر", "ms": "tafsir", "es": "tafsir" },
+    "tajweed": { "ar": "التجويد", "bn": "তাজবীদ", "id": "tajwid", "ur": "تجوید", "tr": "tecvid", "ku": "تەجوید", "ms": "tajwid", "es": "tajwid" },
+    "recitation": { "ar": "التلاوة", "bn": "তিলাওয়াত", "id": "tilawah", "ur": "تلاوت", "tr": "tilavet", "ku": "خوێندنەوە", "ms": "bacaan", "es": "recitación" },
+    "reciter": { "ar": "القارئ", "bn": "ক্বারী", "id": "qari", "ur": "قاری", "tr": "kâri", "ku": "قورئانخوێن", "ms": "qari", "es": "recitador" },
+    "bookmark": { "ar": "علامة مرجعية", "bn": "বুকমার্ক", "id": "penanda", "ur": "بک مارک", "tr": "yer imi", "ku": "نیشانە", "ms": "penanda buku", "es": "marcador" },
+    "package": { "ar": "المكتبة", "bn": "প্যাকেজ", "id": "paket", "ur": "پیکیج", "tr": "paket", "ku": "پاکێج", "ms": "pakej", "es": "paquete" },
+    "widget": { "ar": "ويدجت", "bn": "উইজেট", "id": "widget", "ur": "ویجٹ", "tr": "widget", "ku": "ویجێت", "ms": "widget", "es": "widget" },
+    "display mode": { "ar": "نمط العرض", "bn": "প্রদর্শন মোড", "id": "mode tampilan", "ur": "ڈسپلے موڈ", "tr": "görünüm modu", "ku": "شێوازی پیشاندان", "ms": "mod paparan", "es": "modo de visualización" },
+    "highlight": { "ar": "تمييز", "bn": "হাইলাইট", "id": "sorot", "ur": "نمایاں کرنا", "tr": "vurgulama", "ku": "دیارکردن", "ms": "serlahan", "es": "resaltado" },
+    "font": { "ar": "خط", "bn": "ফন্ট", "id": "font", "ur": "فونٹ", "tr": "yazı tipi", "ku": "فۆنت", "ms": "fon", "es": "fuente" }
+  }
+}

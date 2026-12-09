@@ -24,7 +24,9 @@ const all = LANGS.map(l => l.code)
       } else {
         var langs = navigator.languages || [navigator.language || '']
         for (var i = 0; i < langs.length && !target; i++) {
-          var code = pick(String(langs[i]).slice(0, 2).toLowerCase())
+          var raw = String(langs[i]).toLowerCase()
+          // الكردية السورانية وسمها ckb، ومسارها في الموقع /ku/
+          var code = pick(raw.indexOf('ckb') === 0 ? 'ku' : raw.slice(0, 2))
           if (code) target = '/' + code + '/'
         }
       }

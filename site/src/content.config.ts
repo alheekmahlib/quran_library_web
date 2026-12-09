@@ -11,7 +11,9 @@ const docs = defineCollection({
     anchor: z.string(),
     version: z.string(),
     /** بصمة النص الإنجليزي؛ في الترجمات = بصمة الأصل الذي تُرجم منه */
-    sourceHash: z.string()
+    sourceHash: z.string(),
+    /** ترجمة آلية لم يراجعها إنسان بعد (يظهر فوقها تنبيه) */
+    machine: z.boolean().default(false)
   })
 })
 

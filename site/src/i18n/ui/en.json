@@ -95,5 +95,7 @@
   "changelog.title": "Changelog",
   "changelog.intro": "From the package CHANGELOG as published on pub.dev.",
   "stage.error": "The live view did not load. Check your connection and try again.",
-  "stage.retry": "Try again"
+  "stage.retry": "Try again",
+  "docs.machine": "This page was translated automatically from the English original and has not been reviewed yet.",
+  "docs.readOriginal": "Read the original"
 }

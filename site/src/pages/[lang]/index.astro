@@ -2,7 +2,7 @@
 // المختبر: الصفحة الرئيسية. الخيارات ← العرض الحي ← كود Dart المقابل.
 import Base from '../../layouts/Base.astro'
 import '../../styles/embed.css'
-import { EMBED_PATH, LIBRARY_VERSION, READY_LANGS, type Lang } from '../../config/site.ts'
+import { EMBED_PATH, LIBRARY_VERSION, READY_LANGS, langInfo, type Lang } from '../../config/site.ts'
 import { DEFAULT_STATE, HIGHLIGHT_PRESETS, MODES } from '../../config/playground.ts'
 import { SURAHS } from '../../config/surahs.ts'
 import { clientStrings, useT, type UIKey } from '../../i18n/index.ts'
@@ -13,14 +13,16 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang
 const t = useT(lang)
-const num = new Intl.NumberFormat(lang === 'ar' ? 'ar-u-nu-arab' : lang)
+const num = new Intl.NumberFormat(langInfo(lang).locale)
+// أسماء السور بالعربية للغات المكتوبة بالحرف العربي
+const arabicScript = langInfo(lang).dir === 'rtl'
 const strings = clientStrings(lang, [
   'stage.page', 'stage.juz', 'code.copy', 'code.copied', 'code.share', 'code.shared',
   'code.c.tajweed', 'code.c.navigate', 'code.c.audio', 'stage.frameTitle', 'stage.loading', 'stage.error', 'stage.retry'
 ] as UIKey[])
 // خادم Astro المحلي لا يخدم index.html للمجلدات داخل public/، وCloudflare Pages يخدمه
 const embedSrc = import.meta.env.DEV ? `${EMBED_PATH}index.html` : EMBED_PATH
-const config = { lang, embed: embedSrc, embedPath: EMBED_PATH, version: LIBRARY_VERSION, strings }
+const config = { lang, locale: langInfo(lang).locale, embed: embedSrc, embedPath: EMBED_PATH, version: LIBRARY_VERSION, strings }
 ---
 <Base lang={lang} title={`${t('nav.playground')} · quran_library`} description={t('site.description')} active="playground">
   <main class="lab" id="lab" data-config={JSON.stringify(config)}>
@@ -69,7 +71,7 @@ const config = { lang, embed: embedSrc, embedPath: EMBED_PATH, version: LIBRARY_
         <div class="field">
           <select id="surah" aria-label={t('opts.surah')}>
             <option value="">{t('opts.surah')}</option>
-            {SURAHS.map(([ar, en], i) => <option value={i + 1}>{num.format(i + 1)}. {lang === 'ar' ? ar : en}</option>)}
+            {SURAHS.map(([ar, en], i) => <option value={i + 1}>{num.format(i + 1)}. {arabicScript ? ar : en}</option>)}
           </select>
         </div>
       </section>
@@ -170,9 +172,9 @@ const config = { lang, embed: embedSrc, embedPath: EMBED_PATH, version: LIBRARY_
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T
   const $$ = <T extends HTMLElement = HTMLElement>(sel: string) => [...document.querySelectorAll(sel)] as T[]
   const lab = $('#lab')
-  const config = JSON.parse(lab.dataset.config!) as { lang: string; embed: string; embedPath: string; version: string; strings: Record<string, string> }
+  const config = JSON.parse(lab.dataset.config!) as { lang: string; locale: string; embed: string; embedPath: string; version: string; strings: Record<string, string> }
   const S = config.strings
-  const num = new Intl.NumberFormat(config.lang === 'ar' ? 'ar-u-nu-arab' : config.lang)
+  const num = new Intl.NumberFormat(config.locale)
 
   const state: PlaygroundState = stateFromQuery(location.search)
 
@@ -298,7 +300,7 @@ const config = { lang, embed: embedSrc, embedPath: EMBED_PATH, version: LIBRARY_
     else state.surah = null
     $<HTMLInputElement>('#page').value = String(e.page)
     $('#stPage').textContent = `${S['stage.page']} ${num.format(e.page)}`
-    const names = e.surahs.map(s => (config.lang === 'ar' ? s.ar : s.en)).join(' · ')
+    const names = e.surahs.map(s => (['ar', 'ur', 'ku'].includes(config.lang) ? s.ar : s.en)).join(' · ')
     $('#stSurah').textContent = [names, e.juz ? `${S['stage.juz']} ${num.format(e.juz)}` : ''].filter(Boolean).join(' — ')
     log('onPageChanged', String(e.page))
     update()

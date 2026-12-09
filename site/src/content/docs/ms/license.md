@@ -1,15 +1,13 @@
 ---
 title: "Lesen"
-order: 10
+order: 23
 anchor: "license"
-version: "5.0.1"
-sourceHash: "2a76350698be"
+version: "5.2.0"
+sourceHash: "d32e049b7748"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-MIT untuk kod. Fon QCF disediakan melalui Quranic Universal Library (QUL). Pastikan anda mematuhi terma QUL (dan sebarang terma asal KFGQPC) apabila mengedarkan aplikasi yang menyertakan atau membundel aset ini.
+Kod ini dilesenkan di bawah MIT. Fon QCF disediakan melalui Quranic Universal Library (QUL). Jika anda mengedarkan aplikasi yang mengandungi atau membungkus aset ini, pastikan anda mematuhi syarat QUL dan sebarang syarat asal KFGQPC.
 
-Baca lanjut tentang lesen [di sini](https://github.com/alheekmahlib/quran_library/blob/main/LICENSE).
-
-Untuk terma tambahan berkaitan fon QCF dan sumber QUL, lihat [NOTICE](https://github.com/alheekmahlib/quran_library/blob/main/NOTICE).
+Baca lesen penuh di [LICENSE](https://github.com/alheekmahlib/quran_library/blob/main/LICENSE). Untuk syarat tambahan yang meliputi fon QCF dan sumber QUL, lihat [NOTICE](https://github.com/alheekmahlib/quran_library/blob/main/NOTICE).

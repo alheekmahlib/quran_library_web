@@ -26,9 +26,9 @@ Future<void> main() async {
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `userBookmarks` | `Map<int, List<BookmarkModel>>?` | Initial bookmarks, grouped by color code (see [Bookmarks](https://github.com/alheekmahlib/quran_library/blob/main/../bookmarks/)). |
+| `userBookmarks` | `Map<int, List<BookmarkModel>>?` | Initial bookmarks, grouped by color code (see [Bookmarks](../bookmarks/)). |
 | `overwriteBookmarks` | `bool` (default `false`) | If `true`, replaces the saved bookmarks with `userBookmarks`. |
-| `numberConverter` | `NumberConverterCallback?` | A custom function that converts digits for display (see [Custom number conversion](https://github.com/alheekmahlib/quran_library/blob/main/../advanced/#custom-number-conversion)). |
+| `numberConverter` | `NumberConverterCallback?` | A custom function that converts digits for display (see [Custom number conversion](../advanced/#custom-number-conversion)). |
 
 `init` is idempotent. Calling it again has no effect.
 

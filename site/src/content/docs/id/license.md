@@ -1,15 +1,13 @@
 ---
 title: "Lisensi"
-order: 10
+order: 23
 anchor: "license"
-version: "5.0.1"
-sourceHash: "2a76350698be"
+version: "5.2.0"
+sourceHash: "d32e049b7748"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-MIT untuk kode. Font QCF disediakan melalui Quranic Universal Library (QUL). Pastikan Anda mematuhi ketentuan QUL (dan ketentuan KFGQPC dari sumbernya) saat mendistribusikan aplikasi yang menyertakan atau membundel aset ini.
+Kode ini berlisensi MIT. Font QCF disediakan melalui Quranic Universal Library (QUL). Jika Anda mendistribusikan aplikasi yang menyertakan atau membundel aset ini, pastikan Anda mematuhi ketentuan QUL dan ketentuan asli KFGQPC yang berlaku.
 
-Baca selengkapnya tentang lisensi [di sini](https://github.com/alheekmahlib/quran_library/blob/main/LICENSE).
-
-Untuk ketentuan tambahan terkait font QCF dan sumber daya QUL, lihat [NOTICE](https://github.com/alheekmahlib/quran_library/blob/main/NOTICE).
+Baca lisensi lengkap di [LICENSE](https://github.com/alheekmahlib/quran_library/blob/main/LICENSE). Untuk ketentuan tambahan yang mencakup font QCF dan sumber daya QUL, lihat [NOTICE](https://github.com/alheekmahlib/quran_library/blob/main/NOTICE).

@@ -7,7 +7,7 @@ sourceHash: "db94006fab25"
 ---
 <!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
-Playback runs in the background with system media controls (see [Platform Setup](https://github.com/alheekmahlib/quran_library/blob/main/../platform-setup/)).
+Playback runs in the background with system media controls (see [Platform Setup](../platform-setup/)).
 
 ## Ayah playback
 

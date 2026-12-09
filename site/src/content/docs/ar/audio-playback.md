@@ -1,166 +1,150 @@
 ---
 title: "تشغيل الصوت"
-order: 7
+order: 16
 anchor: "audio-playback"
-version: "5.0.1"
-sourceHash: "04bf60f18743"
+version: "5.2.0"
+sourceHash: "db94006fab25"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-## يوفر هذا القسم إمكانات شاملة لتشغيل تلاوة القرآن الكريم، مع دعم التشغيل في الخلفية وإدارة متقدمة لملفات الصوت. {#this-section-provides-comprehensive-capabilities-for-audio-playback-of-the-holy-quran-with-background-playback-support-and-advanced-audio-file-management}
+يعمل التشغيل في الخلفية مع أدوات التحكم في الوسائط من النظام (انظر [إعداد المنصات](../platform-setup/)).
 
-## تشغيل صوت الآية {#verse-audio-playback}
+## تشغيل الآيات {#ayah-playback}
 
 ```dart
-/// Play a verse or group of verses starting from a specific verse
-await QuranLibrary().playAyah(
+final quran = QuranLibrary();
+
+await quran.playAyah(
   context: context,
-  currentAyahUniqueNumber: 1, // Unique ayah number
-  playSingleAyah: true, // true for single ayah, false to continue
+  currentAyahUniqueNumber: 1,
+  playSingleAyah: true,   // false = keep playing the following ayahs
 );
 
-/// Move to next verse and play it
-await QuranLibrary().seekNextAyah(
-  context: context,
-  currentAyahUniqueNumber: 5,
-);
-
-/// Move to previous verse and play it
-await QuranLibrary().seekPreviousAyah(
-  context: context,
-  currentAyahUniqueNumber: 10,
-);
+await quran.seekNextAyah(context: context, currentAyahUniqueNumber: 5);
+await quran.seekPreviousAyah(context: context, currentAyahUniqueNumber: 10);
 ```
 
-## تشغيل صوت السورة {#surah-audio-playback}
+## تشغيل السور {#surah-playback}
 
 ```dart
-/// Play a complete surah from beginning to end
-await QuranLibrary().playSurah(surahNumber: 1); // Al-Fatihah
-await QuranLibrary().playSurah(surahNumber: 2); // Al-Baqarah
-
-/// Move to next surah and play it
-await QuranLibrary().seekToNextSurah();
-
-/// Move to previous surah and play it
-await QuranLibrary().seekToPreviousSurah();
+await quran.playSurah(context: context, surahNumber: 18);
+await quran.seekToNextSurah();      // after An-Nas, wraps around to Al-Fatihah
+await quran.seekToPreviousSurah();  // before Al-Fatihah, wraps around to An-Nas
 ```
 
-<img src="https://raw.githubusercontent.com/alheekmahlib/thegarlanded/master/Photos/Packages/quran_library/play_surahs_screen.png" width="320"/>
-
-## إدارة التنزيلات {#download-management}
+## التنزيل للاستماع دون اتصال {#offline-downloads}
 
 ```dart
-/// Start downloading a surah for offline playback
-await QuranLibrary().startDownloadSurah(surahNumber: 1);
-
-/// Cancel ongoing download
-QuranLibrary().cancelDownloadSurah();
+await quran.startDownloadSurah(surahNumber: 2); // plays it instead if already downloaded
+quran.cancelDownloadSurah();                    // deletes the partial files
 ```
 
-## التحكم في الموضع والاستئناف {#position-control--resume}
+## الاستئناف {#resume}
+
+يُحفظ آخر موضع تلقائيًا.
 
 ```dart
-/// Get current/last surah number
-int currentSurah = QuranLibrary().currentAndLastSurahNumber;
-
-/// Get last position as formatted text (like "05:23")
-String lastTimeText = QuranLibrary().formatLastPositionToTime;
-
-/// Get last position as Duration object for programming operations
-Duration lastDuration = QuranLibrary().formatLastPositionToDuration;
-
-/// Play from the last position where user stopped
-await QuranLibrary().playLastPosition();
+int surah        = quran.currentAndLastSurahNumber;
+String asText    = quran.formatLastPositionToTime;      // "05:23"
+Duration asTime  = quran.formatLastPositionToDuration;
+await quran.playLastPosition();
 ```
 
-## مثال صوتي كامل {#complete-audio-example}
+## القرّاء {#reciters}
+
+| آيةً آية (12) | السورة كاملة (22) |
+| --- | --- |
+| عبد الباسط، المنشاوي، الحصري، أحمد العجمي، ماهر المعيقلي، سعود الشريم، عبد الله الجهني، فارس عباد، محمد أيوب، ماهر المعيقلي (مجوَّد)، ياسر الدوسري (مجوَّد)، علي جابر | قرّاء الآيات كلهم، ومعهم سعد الغامدي، مصطفى العزاوي، ناصر القطامي، قادر الكردي، شيرزاد طاهر، عبد الرحمن العوسي، وديع اليمني، ياسر الدوسري، أحمد النفيس (مجوَّد)، بدر التركي |
+
+يختار المستخدمون القارئ من مشغّل الصوت. ولاستخدام قائمتك الخاصة، اضبطها **قبل** فتح أي شاشة قرآن:
 
 ```dart
-class AudioControlExample extends StatefulWidget {
-  @override
-  _AudioControlExampleState createState() => _AudioControlExampleState();
-}
+ReadersConstants.customAyahReaders = [
+  const ReaderInfo(
+    index: 0,
+    name: 'My Reciter',
+    readerNamePath: 'Reciter_Folder_128kbps', // path segment appended to url
+    url: 'https://everyayah.com/data/',
+  ),
+];
+ReadersConstants.customSurahReaders = [ /* … */ ];
+```
 
-class _AudioControlExampleState extends State<AudioControlExample> {
+## أيقونة الإشعار {#notification-icon}
+
+إشعار التشغيل في الخلفية (Android وiOS وmacOS) يعرض شعار المكتبة افتراضيًا. وهو مضمَّن، فيعمل دون اتصال. لعرض أيقونتك، مرّرها إلى الشاشة: `appIconPathForPlayAudioInBackground` في `QuranLibraryScreen`، أو `appIconUrlForPlayAudioInBackground` في `QuranPagesScreen` و`SurahDisplayScreen`. ويمكنك أيضًا ضبطها من الكود:
+
+```dart
+await AudioCtrl.instance.updateAppIconUrl('assets/images/app_icon.png');
+await AudioCtrl.instance.resetAppIconToDefault();
+```
+
+القيم المقبولة:
+
+| الصيغة | مثال |
+| --- | --- |
+| أي ملف أصول مُعلَن في `pubspec.yaml` | `assets/images/app_icon.png`، `images/logo.png`، `packages/my_pkg/icon.png` |
+| رابط `http(s)` (يحتاج إلى اتصال) | `https://example.com/icon.png` |
+| رابط `file://` أو مسار ملف مطلق | `/data/user/0/…/icon.png` |
+
+إن تعذّر تحميل الأيقونة استُخدم شعار المكتبة. واستدعاء `updateAppIconUrl` مرة أخرى بالقيمة نفسها لا يفعل شيئًا.
+
+## تنسيقات الصوت {#audio-styles}
+
+- `ayahStyle: AyahAudioStyle.defaults(...)`: شريط مشغّل الآيات ونافذة اختيار القارئ.
+- `surahStyle: SurahAudioStyle.defaults(...)`: مشغّل السور.
+- `ayahDownloadManagerStyle: AyahDownloadManagerStyle.defaults(...)`: لوحة إدارة تنزيل الآيات.
+
+## مثال كامل {#complete-example}
+
+<details>
+<summary>عرض</summary>
+
+```dart
+class AudioControlExample extends StatelessWidget {
+  const AudioControlExample({super.key});
+
   @override
   Widget build(BuildContext context) {
+    final quran = QuranLibrary();
     return Scaffold(
-      appBar: AppBar(title: Text('Quran Audio Player')),
+      appBar: AppBar(title: const Text('Qur\'an Audio')),
       body: Column(
         children: [
-          // Display current surah
-          Text('Current Surah: ${QuranLibrary().currentAndLastSurahNumber}'),
-          
-          // Display last position
-          Text('Last Position: ${QuranLibrary().formatLastPositionToTime}'),
-          
-          // Control buttons
+          Text('Last surah: ${quran.currentAndLastSurahNumber}'),
+          Text('Last position: ${quran.formatLastPositionToTime}'),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              // Play from last position
-              ElevatedButton(
-                onPressed: () => QuranLibrary().playLastPosition(),
-                child: Text('Resume from where you left'),
+              IconButton(
+                icon: const Icon(Icons.skip_previous),
+                onPressed: quran.seekToPreviousSurah,
               ),
-              
-              // Play Al-Fatihah
               ElevatedButton(
-                onPressed: () => QuranLibrary().playSurah(surahNumber: 1),
-                child: Text('Surah Al-Fatihah'),
+                onPressed: quran.playLastPosition,
+                child: const Text('Resume'),
+              ),
+              ElevatedButton(
+                onPressed: () => quran.playSurah(context: context, surahNumber: 1),
+                child: const Text('Al-Fatihah'),
+              ),
+              IconButton(
+                icon: const Icon(Icons.skip_next),
+                onPressed: quran.seekToNextSurah,
               ),
             ],
           ),
-          
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              // Previous surah
-              IconButton(
-                onPressed: () => QuranLibrary().seekToPreviousSurah(),
-                icon: Icon(Icons.skip_previous),
-              ),
-              
-              // Previous ayah
-              IconButton(
-                onPressed: () => QuranLibrary().seekPreviousAyah(
-                  context: context,
-                  currentAyahUniqueNumber: 10,
-                ),
-                icon: Icon(Icons.fast_rewind),
-              ),
-              
-              // Next ayah
-              IconButton(
-                onPressed: () => QuranLibrary().seekNextAyah(
-                  context: context,
-                  currentAyahUniqueNumber: 5,
-                ),
-                icon: Icon(Icons.fast_forward),
-              ),
-              
-              // Next surah
-              IconButton(
-                onPressed: () => QuranLibrary().seekToNextSurah(),
-                icon: Icon(Icons.skip_next),
-              ),
-            ],
-          ),
-          
-          // Download buttons
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               ElevatedButton(
-                onPressed: () => QuranLibrary().startDownloadSurah(surahNumber: 2),
-                child: Text('Download Surah Al-Baqarah'),
+                onPressed: () => quran.startDownloadSurah(surahNumber: 2),
+                child: const Text('Download Al-Baqarah'),
               ),
-              
               ElevatedButton(
-                onPressed: () => QuranLibrary().cancelDownloadSurah(),
-                child: Text('Cancel Download'),
+                onPressed: quran.cancelDownloadSurah,
+                child: const Text('Cancel'),
               ),
             ],
           ),
@@ -171,11 +155,6 @@ class _AudioControlExampleState extends State<AudioControlExample> {
 }
 ```
 
-## يمكنك أيضًا استخدام خط المصحف الافتراضي أو خط النسخ {#you-can-also-use-the-default-quran-font-or-naskh-font}
-```dart
-/// [hafsStyle] is the default style for Quran so all special characters will be rendered correctly
-QuranLibrary().hafsStyle;
+</details>
 
-/// [naskhStyle] is the default style for other text.
-QuranLibrary().naskhStyle;
-```
+---

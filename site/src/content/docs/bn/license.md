@@ -1,15 +1,13 @@
 ---
 title: "লাইসেন্স"
-order: 10
+order: 23
 anchor: "license"
-version: "5.0.1"
-sourceHash: "2a76350698be"
+version: "5.2.0"
+sourceHash: "d32e049b7748"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-কোডের জন্য MIT। QCF ফন্টগুলো Quranic Universal Library (QUL)-এর মাধ্যমে দেওয়া হয়েছে। এসব অ্যাসেট অন্তর্ভুক্ত বা বান্ডল করা অ্যাপ বিতরণের সময় QUL-এর শর্ত (এবং উৎস KFGQPC-এর যেকোনো শর্ত) মেনে চলা নিশ্চিত করুন।
+কোডটি MIT লাইসেন্সের অধীনে। QCF ফন্টগুলো Quranic Universal Library (QUL)-এর মাধ্যমে সরবরাহ করা হয়। এই সম্পদগুলো অন্তর্ভুক্ত বা সংযুক্ত করে এমন অ্যাপ্লিকেশন বিতরণ করলে QUL-এর শর্ত এবং KFGQPC-এর যেকোনো মূল শর্ত মেনে চলা নিশ্চিত করুন।
 
-লাইসেন্স সম্পর্কে আরও পড়ুন [এখানে](https://github.com/alheekmahlib/quran_library/blob/main/LICENSE)।
-
-QCF ফন্ট ও QUL রিসোর্স সংক্রান্ত অতিরিক্ত শর্তের জন্য [NOTICE](https://github.com/alheekmahlib/quran_library/blob/main/NOTICE) দেখুন।
+সম্পূর্ণ লাইসেন্স পড়ুন [LICENSE](https://github.com/alheekmahlib/quran_library/blob/main/LICENSE)-এ। QCF ফন্ট ও QUL সম্পদ সম্পর্কিত অতিরিক্ত শর্তের জন্য দেখুন [NOTICE](https://github.com/alheekmahlib/quran_library/blob/main/NOTICE)।

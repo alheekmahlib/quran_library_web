@@ -33,7 +33,7 @@ class MyQuranPage extends StatelessWidget {
 | `appLanguageCode` | device locale | Language used for digits and labels (`'ar'`, `'en'`, …). |
 | `withPageView` | `true` | Show the swipeable `PageView`. If `false`, shows only the page at `pageIndex`. |
 | `pageIndex` | `0` | Page shown when `withPageView` is `false`. |
-| `initialDisplayMode` | `null` | Display mode when the screen opens. Takes precedence over the saved mode and is not saved (see [Display Modes](https://github.com/alheekmahlib/quran_library/blob/main/../display-modes/)). |
+| `initialDisplayMode` | `null` | Display mode when the screen opens. Takes precedence over the saved mode and is not saved (see [Display Modes](../display-modes/)). |
 | `useDefaultAppBar` | `true` | Show the built-in top bar. |
 | `appBar` | `null` | Custom app bar that replaces the default one. |
 | `isShowTabBar` | `true` | Show the index, search, and bookmarks tabs. |
@@ -48,7 +48,7 @@ class MyQuranPage extends StatelessWidget {
 | `customBookmarksColor` | `null` | `Color? Function(AyahModel)`: a color for each ayah's bookmark. |
 | `ayahBookmarked` | `[]` | Unique ayah numbers to show as bookmarked. |
 | `isAyahBookmarked` | `null` | `bool Function(AyahModel)`: decides the bookmark state. Overrides `ayahBookmarked` and the internal bookmarks. |
-| `appIconPathForPlayAudioInBackground` | library logo | Icon shown in the system media notification (see [Notification icon](https://github.com/alheekmahlib/quran_library/blob/main/../audio-playback/#notification-icon)). |
+| `appIconPathForPlayAudioInBackground` | library logo | Icon shown in the system media notification (see [Notification icon](../audio-playback/#notification-icon)). |
 | `circularProgressWidget` | `null` | Custom loading indicator. |
 
 ### Callbacks

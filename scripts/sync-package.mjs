@@ -130,14 +130,14 @@ function transformBody(body, anchorToPage, linkPrefix) {
     const h = line.match(/^(#{3,6})(\s.*)$/)
     if (h) line = h[1].slice(1) + h[2]
     return line
+      // روابط وصور نسبية ← GitHub (قبل الروابط الداخلية، وإلا عُدّ ../<قسم>/ الناتج عنها مسارًا نسبيًا)
+      .replace(/(!?)\]\((?!https?:|#|mailto:|\/)([^)\s]+)\)/g, (all, bang, p) => `${bang}](${bang ? RAW : `${REPO}/blob/main`}/${p.replace(/^\.\//, '')})`)
+      .replace(/(src|href)="(?!https?:|#|mailto:|\/)([^"]+)"/g, (all, attr, p) => `${attr}="${attr === 'src' ? RAW : `${REPO}/blob/main`}/${p.replace(/^\.\//, '')}"`)
       // روابط داخلية: (#bookmarks) ← صفحة القسم الذي يحويه
       .replace(/\]\(#([^)\s]+)\)/g, (all, a) => {
         const target = anchorToPage[decodeURIComponent(a)]
         return target ? `](${linkPrefix}${target.page}/${target.id ? `#${target.id}` : ''})` : all
       })
-      // روابط وصور نسبية ← GitHub
-      .replace(/(!?)\]\((?!https?:|#|mailto:|\/)([^)\s]+)\)/g, (all, bang, p) => `${bang}](${bang ? RAW : `${REPO}/blob/main`}/${p.replace(/^\.\//, '')})`)
-      .replace(/(src|href)="(?!https?:|#|mailto:|\/)([^"]+)"/g, (all, attr, p) => `${attr}="${attr === 'src' ? RAW : `${REPO}/blob/main`}/${p.replace(/^\.\//, '')}"`)
   }).join('\n').trim()
 }
 

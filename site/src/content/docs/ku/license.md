@@ -1,15 +1,13 @@
 ---
 title: "مۆڵەت"
-order: 10
+order: 23
 anchor: "license"
-version: "5.0.1"
-sourceHash: "2a76350698be"
+version: "5.2.0"
+sourceHash: "d32e049b7748"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-MIT بۆ کۆد. فۆنتەکانی QCF لە ڕێگەی Quranic Universal Library (QUL) دابین کراون. کاتێک ئەو ئەپانە بڵاو دەکەیتەوە کە ئەم سەرچاوانە لەخۆ دەگرن یان پاکێجیان دەکەن، دڵنیابە لە پابەندبوون بە مەرجەکانی QUL (و هەر مەرجێکی بنەڕەتیی KFGQPC).
+کۆدەکە بە مۆڵەتی MIT ـە. فۆنتەکانی QCF لە ڕێگەی Quranic Universal Library (QUL)ـەوە دابین کراون. ئەگەر ئەپێک بڵاو دەکەیتەوە کە ئەم سەرچاوانە لەخۆ دەگرێت یان پێکەوەیان دەبەستێت، دڵنیابە لە پابەندبوونت بە مەرجەکانی QUL و هەر مەرجێکی ڕەسەنی KFGQPC.
 
-زیاتر دەربارەی مۆڵەت [لێرە](https://github.com/alheekmahlib/quran_library/blob/main/LICENSE) بخوێنەرەوە.
-
-بۆ مەرجی زیاتر دەربارەی فۆنتەکانی QCF و سەرچاوەکانی QUL، سەیری [NOTICE](https://github.com/alheekmahlib/quran_library/blob/main/NOTICE) بکە.
+مۆڵەتی تەواو لە [LICENSE](https://github.com/alheekmahlib/quran_library/blob/main/LICENSE) بخوێنەوە. بۆ مەرجە زیادەکانی فۆنتەکانی QCF و سەرچاوەکانی QUL، بڕوانە [NOTICE](https://github.com/alheekmahlib/quran_library/blob/main/NOTICE).

@@ -35,7 +35,7 @@ The colors are classified live during recitation. The final evaluation after sto
 
 ## Quick start
 
-Tasmeeʿ is built into `QuranLibraryScreen`. You only need the [platform permissions](https://github.com/alheekmahlib/quran_library/blob/main/../platform-setup/).
+Tasmeeʿ is built into `QuranLibraryScreen`. You only need the [platform permissions](../platform-setup/).
 
 ```dart
 QuranLibraryScreen(parentContext: context);

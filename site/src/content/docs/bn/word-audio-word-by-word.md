@@ -1,57 +1,35 @@
 ---
 title: "শব্দের অডিও (শব্দে শব্দে)"
-order: 4
+order: 14
 anchor: "word-audio-word-by-word"
-version: "5.0.1"
-sourceHash: "625ab8800e82"
+version: "5.2.0"
+sourceHash: "d3f58ec5d9d5"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-## আলাদা আলাদা শব্দ বা একটি আয়াতের সব শব্দ ক্রমানুসারে শুনতে শব্দের অডিও চালু করুন। {#enable-word-audio-playback-to-hear-individual-words-or-all-words-of-an-ayah-sequentially}
+`init()`-এর পরে একবার `QuranLibrary.initWordAudio()` কল করুন। এটি একটি পাবলিক CDN ব্যবহার করে এবং কোনো প্রমাণীকরণ লাগে না। চালু হওয়ার পরে শব্দের তথ্যের শিটেও প্লে বোতাম দেখা যায়।
 
 ```dart
-// Initialize word audio (call once after QuranLibrary.init())
-QuranLibrary.initWordAudio();
+final quran = QuranLibrary();
+
+// A single word (calling it again on the same word stops it)
+await quran.playWordAudioByNumbers(surahNumber: 1, ayahNumber: 1, wordNumber: 1);
+await quran.playWordAudio(ref: const WordRef(surahNumber: 1, ayahNumber: 1, wordNumber: 1));
+
+// Every word of an ayah, in order
+await quran.playAyahWordsAudioByNumbers(surahNumber: 1, ayahNumber: 1);
+
+// Stop
+await quran.stopWordAudio();
+
+// State
+quran.isWordAudioInitialized;
+quran.isWordAudioPlaying;
+quran.isWordAudioLoading;
+quran.isPlayingAyahWords;
+quran.currentPlayingWordRef;  // WordRef?
+quran.getAyahWordCount(surahNumber: 1, ayahNumber: 1);
 ```
 
-## একটি শব্দ চালানো {#play-a-single-word}
-
-```dart
-// Play word audio using WordRef
-await QuranLibrary().playWordAudio(
-  ref: const WordRef(surahNumber: 1, ayahNumber: 1, wordNumber: 1),
-);
-
-// Or using numbers directly
-await QuranLibrary().playWordAudioByNumbers(
-  surahNumber: 1,
-  ayahNumber: 1,
-  wordNumber: 1,
-);
-```
-
-## একটি আয়াতের সব শব্দ চালানো {#play-all-words-of-an-ayah}
-
-```dart
-// Play all words of an ayah sequentially
-await QuranLibrary().playAyahWordsAudioByNumbers(
-  surahNumber: 1,
-  ayahNumber: 1,
-);
-```
-
-## থামানো ও অবস্থা {#stop--state}
-
-```dart
-// Stop playback
-await QuranLibrary().stopWordAudio();
-
-// Check state
-bool isPlaying = QuranLibrary().isWordAudioPlaying;
-bool isLoading = QuranLibrary().isWordAudioLoading;
-bool isAyahMode = QuranLibrary().isPlayingAyahWords;
-int wordCount = QuranLibrary().getAyahWordCount(surahNumber: 1, ayahNumber: 1);
-```
-
-> **নোট:** শব্দের অডিও initialize করা থাকলে শব্দের তথ্যের নিচের শিটেও অডিও বোতাম স্বয়ংক্রিয়ভাবে দেখা যায়।
+---

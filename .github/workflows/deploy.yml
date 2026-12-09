@@ -7,6 +7,7 @@
 #
 # بعد نشر production: إن غيّرت المزامنة شيئًا أو تقادمت ترجمة، يُفتح (أو يُحدَّث) طلب دمج
 # فيه ناتج المزامنة وترجمة آلية للأقسام المتغيرة لتُراجع قبل دمجها.
+# الترجمة محدودة بمهلة؛ ما لم يكتمل يكمله التشغيل الليلي على طلب الدمج نفسه، حتى دون إصدار جديد.
 name: Deploy site
 
 on:
@@ -44,7 +45,7 @@ env:
 jobs:
   site:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v7
 
@@ -60,7 +61,7 @@ jobs:
         run: |
           latest=$(curl -fsS https://pub.dev/api/packages/quran_library | jq -r .latest.version)
           version="${INPUT_VERSION:-$latest}"
-          channel=production; branch=main; sync="--version $version"; deploy=true
+          channel=production; branch=main; sync="--version $version"; deploy=true; translate_only=false
           if [[ "$EVENT" == pull_request ]]; then
             # طلب الدمج يُختبر كما هو، بلا مزامنة
             channel=preview; branch="$PR_BRANCH"; sync=""
@@ -71,24 +72,24 @@ jobs:
             # المنشور حاليًا هو ما فيه embed/v<latest>/embed.json
             # (يُقرأ المحتوى لا الحالة فقط: Pages قد يعيد index.html بحالة 200 لمسار غير موجود)
             if curl -fsS "$SITE_URL/embed/v$latest/embed.json" | jq -e --arg v "$latest" '.version == $v' >/dev/null 2>&1; then
-              echo "الإصدار $latest منشور؛ لا شيء يُبنى"; deploy=skip
+              echo "الإصدار $latest منشور؛ لا شيء يُبنى (تُكمل الترجمات الناقصة إن وُجدت)"; deploy=skip; translate_only=true
             fi
           fi
           {
             echo "channel=$channel"; echo "branch=$branch"; echo "sync=$sync"
-            echo "deploy=$deploy"; echo "version=$version"
+            echo "deploy=$deploy"; echo "version=$version"; echo "translate_only=$translate_only"
           } >> "$GITHUB_OUTPUT"
           echo "القناة $channel، فرع Pages $branch، المزامنة: ${sync:-لا}، النشر: $deploy"
 
       - uses: actions/setup-node@v7
-        if: steps.plan.outputs.deploy != 'skip'
+        if: steps.plan.outputs.deploy != 'skip' || steps.plan.outputs.translate_only == 'true'
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: site/package-lock.json
 
       - name: Install
-        if: steps.plan.outputs.deploy != 'skip'
+        if: steps.plan.outputs.deploy != 'skip' || steps.plan.outputs.translate_only == 'true'
         working-directory: site
         run: npm ci
 
@@ -172,26 +173,53 @@ jobs:
             if [[ -n "$ALIAS" ]]; then echo "- الرابط الثابت: $ALIAS"; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # ———————— الترجمة: طلب دمج للمراجعة (production فقط) ————————
+      # ———————— الترجمة: طلب دمج للمراجعة (production، والتشغيل الليلي لإكمال ما بقي) ————————
+
+      # طلب الدمج المفتوح قد يحمل ترجمات من تشغيل سابق انتهت مهلته: نبدأ منها بدل إعادتها.
+      # بعد نشر جديد تُؤخذ الترجمات وحدها (الإنجليزية مزامنة للتو)؛ في التشغيل الليلي يؤخذ محتوى الطلب كله.
+      - name: Reuse the open translation pull request
+        if: (steps.plan.outputs.deploy == 'true' && steps.plan.outputs.channel == 'production') || steps.plan.outputs.translate_only == 'true'
+        env:
+          TRANSLATE_ONLY: ${{ steps.plan.outputs.translate_only }}
+        run: |
+          if ! git fetch -q --depth=1 origin sync/quran_library 2>/dev/null; then
+            echo "لا طلب دمج مفتوح"; exit 0
+          fi
+          if [[ "$TRANSLATE_ONLY" == true ]]; then
+            git checkout FETCH_HEAD -- site/src/content site/src/generated site/src/config/site.ts embed/pubspec.yaml embed/pubspec.lock
+          else
+            for dir in $(git ls-tree -d --name-only FETCH_HEAD site/src/content/docs/); do
+              [[ "$dir" == */en ]] || git checkout FETCH_HEAD -- "$dir"
+            done
+          fi
+          echo "أُخذ محتوى sync/quran_library"
+
+      - name: Pending translations
+        if: steps.plan.outputs.translate_only == 'true'
+        id: pending
+        run: |
+          if node scripts/translate.mjs --check; then echo "pending=false" >> "$GITHUB_OUTPUT"
+          else echo "pending=true" >> "$GITHUB_OUTPUT"; fi
 
       - name: Translate changed sections
-        if: steps.plan.outputs.deploy == 'true' && steps.plan.outputs.channel == 'production'
+        if: (steps.plan.outputs.deploy == 'true' && steps.plan.outputs.channel == 'production') || steps.pending.outputs.pending == 'true'
         id: translate
-        continue-on-error: true   # نفاد الحصة اليومية لا يمنع طلب الدمج؛ يكمل التشغيل التالي ما بقي
+        continue-on-error: true   # المهلة أو نفاد الحصة لا يمنعان طلب الدمج؛ يكمل التشغيل الليلي ما بقي
+        timeout-minutes: 75
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: node scripts/translate.mjs
+        run: node scripts/translate.mjs --budget 60
 
       - name: Open pull request
-        if: steps.plan.outputs.deploy == 'true' && steps.plan.outputs.channel == 'production'
+        if: ${{ !cancelled() && ((steps.plan.outputs.deploy == 'true' && steps.plan.outputs.channel == 'production') || steps.pending.outputs.pending == 'true') }}
         uses: peter-evans/create-pull-request@v8
         with:
           branch: sync/quran_library
           delete-branch: true
           commit-message: |
-            docs: sync quran_library ${{ steps.embed.outputs.version }} and translate changed sections
-          title: 'docs: quran_library ${{ steps.embed.outputs.version }}'
+            docs: sync quran_library ${{ steps.plan.outputs.version }} and translate changed sections
+          title: 'docs: quran_library ${{ steps.plan.outputs.version }}'
           add-paths: |
             site/src/content/**
             site/src/generated/**
@@ -199,8 +227,8 @@ jobs:
             embed/pubspec.yaml
             embed/pubspec.lock
           body: |
-            مزامنة تلقائية مع quran_library ${{ steps.embed.outputs.version }} من pub.dev.
+            مزامنة تلقائية مع quran_library ${{ steps.plan.outputs.version }} من pub.dev.
 
             - التوثيق الإنجليزي وسجل التغييرات مولَّدان من README وCHANGELOG المنشورين. الموقع منشور بهما الآن، والأقسام التي لم تُترجم بعد تظهر بالإنجليزية مع تنبيه.
-            - الأقسام المتغيرة مترجمة آليًا بـ Cloudflare Workers AI${{ steps.translate.outcome == 'failure' && ' (**لم تكتمل**: انظر سجل خطوة الترجمة؛ يكمل التشغيل التالي ما بقي)' || '' }}، وكل ملف مترجم فيه `machine: true`. راجعها، ثم غيّر `machine` إلى `false` فيما راجعته.
+            - الأقسام المتغيرة مترجمة آليًا بـ Cloudflare Workers AI${{ steps.translate.outcome == 'failure' && ' (**لم تكتمل**: انظر سجل خطوة الترجمة؛ يكمل التشغيل الليلي ما بقي على هذا الطلب نفسه)' || '' }}، وكل ملف مترجم فيه `machine: true`. راجعها، ثم غيّر `machine` إلى `false` فيما راجعته.
             - بعد الدمج يُنشر الموقع بالترجمات.

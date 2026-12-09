@@ -8,7 +8,9 @@
 //   node scripts/translate.mjs --import DIR       يتحقق من ترجمات DIR/<lang>/<name>.md ويكتبها في الموقع
 //   --section license,tafsir                      أقسام بعينها
 //   --force                                       أعد الترجمة حتى إن كانت حديثة
+//   --budget 60                                   لا يبدأ قسمًا جديدًا بعد 60 دقيقة (يحفظ ما اكتمل، ويكمل التشغيل التالي)
 //   TRANSLATE_MODEL=@cf/...                        نموذج آخر من كتالوج Workers AI (الافتراضي Gemma 4)
+//   TRANSLATE_CONCURRENCY=4                        عدد اللغات التي تُترجم في الوقت نفسه
 //
 // كتل الكود لا تُرسل للترجمة: تُستبدل بعلامة <!--code:N--> ثم تُعاد كما هي.
 // العناوين تحمل معرّفاتها الإنجليزية {#id} حتى تبقى الروابط وجدول المحتويات ومزامنة الهاتف واحدة في كل اللغات.
@@ -42,9 +44,11 @@ const { values: args } = parseArgs({
     check: { type: 'boolean', default: false },
     export: { type: 'string' },
     import: { type: 'string' },
-    force: { type: 'boolean', default: false }
+    force: { type: 'boolean', default: false },
+    budget: { type: 'string' }
   }
 })
+const deadline = args.budget ? Date.now() + Number(args.budget) * 60_000 : Infinity
 const langs = args.lang ? args.lang.split(',').map(s => s.trim()) : Object.keys(LANGUAGES)
 for (const l of langs) if (!LANGUAGES[l]) throw new Error(`لغة غير معروفة: ${l}`)
 
@@ -181,9 +185,15 @@ ${terms}
 Write natural, plain technical prose a developer would expect in ${LANGUAGES[lang]}. Keep the meaning complete; do not add explanations that are not in the source.`
 }
 
-// Gemma 4 متاح في خطة Workers المجانية (10,000 Neuron يوميًا)، ويكفي لترجمة كل الأقسام إلى لغتين أو ثلاث في اليوم.
-// التحديثات العادية تمس قسمًا أو قسمين فتستهلك أقل من ذلك بكثير.
+// Gemma 4 متاح في خطة Workers المجانية (10,000 Neuron يوميًا). التحديثات العادية تمس قسمًا أو قسمين.
 const MODEL = process.env.TRANSLATE_MODEL || '@cf/google/gemma-4-26b-a4b-it'
+const CONCURRENCY = Math.max(1, Number(process.env.TRANSLATE_CONCURRENCY) || 4)
+
+/**
+ * سقف الإخراج بنسبة من حجم الأصل: الترجمة إلى البنغالية أو الأردية تأخذ رموزًا أكثر من الإنجليزية،
+ * لكنها لا تبلغ أضعاف الأصل. السقف يمنع النموذج من الاسترسال حتى 16 ألف رمز إن علق في تكرار.
+ */
+const maxTokensFor = source => Math.min(16000, Math.max(2048, Math.ceil(source.length * 1.2) + 1024))
 
 /** يستخرج نص الرد أيًّا كان شكل استجابة النموذج */
 function replyText(result) {
@@ -207,15 +217,18 @@ async function runModel(account, token, system, user) {
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
-        max_tokens: 16000,
-        temperature: 0.2
+        max_tokens: maxTokensFor(user),
+        temperature: 0.2,
+        // Gemma 4 يفكّر قبل الإجابة افتراضيًا: دقائق ورموز لا تحتاجها الترجمة، وكانت تنتهي بمهلة 408
+        chat_template_kwargs: { enable_thinking: false }
       })
     })
     const json = await res.json().catch(() => ({}))
     if (res.ok && json.success !== false) return unfence(replyText(json.result))
     const detail = json.errors?.map(e => `${e.code} ${e.message}`).join('؛ ') || res.statusText
-    // ازدحام مؤقت: أعد المحاولة. نفاد الحصة اليومية أو خطأ في الطلب: توقف.
-    if ((res.status === 429 || res.status >= 500) && !/neuron|daily|quota/i.test(detail) && attempt < 4) {
+    // ازدحام أو مهلة مؤقتة: أعد المحاولة. نفاد الحصة اليومية أو خطأ في الطلب: توقف.
+    const transient = res.status === 429 || res.status === 408 || res.status >= 500
+    if (transient && !/neuron|daily|quota/i.test(detail) && attempt < (res.status === 408 ? 2 : 4)) {
       await new Promise(r => setTimeout(r, attempt * 15000))
       continue
     }
@@ -230,31 +243,45 @@ async function translateWithWorkersAI(todo) {
     console.error('ضع CLOUDFLARE_ACCOUNT_ID وCLOUDFLARE_API_TOKEN (بصلاحية Workers AI Read) في البيئة، أو ترجم يدويًا بـ --export ثم --import')
     process.exit(1)
   }
-  console.log(`النموذج: ${MODEL}`)
-  let failed = 0
-  for (const [lang, list] of todo) {
-    const system = systemPrompt(lang)
-    for (const section of list) {
-      process.stdout.write(`${lang}/${section.name} … `)
-      try {
-        // محاولة ثانية إن خالف الرد بنية الأصل: النماذج الصغيرة تخطئ أحيانًا في علامة أو معرّف
-        let problems = []
-        for (let attempt = 1; attempt <= 2; attempt++) {
-          const text = await runModel(account, token, system, sourceFor(section))
-          problems = validate(section, text)
-          if (!problems.length) { write(section, lang, text); break }
+  const total = todo.reduce((n, [, list]) => n + list.length, 0)
+  console.log(`النموذج: ${MODEL}، ${total} قسمًا، ${Math.min(CONCURRENCY, todo.length)} لغات في الوقت نفسه`)
+  let done = 0, failed = 0, skipped = 0, quotaOut = false
+
+  // كل عامل يأخذ لغة كاملة؛ الأقسام داخل اللغة تُترجم بالترتيب
+  const queue = [...todo]
+  async function worker() {
+    for (let item = queue.shift(); item; item = queue.shift()) {
+      const [lang, list] = item
+      const system = systemPrompt(lang)
+      for (const section of list) {
+        if (quotaOut || Date.now() > deadline) { skipped++; continue }
+        const started = Date.now()
+        try {
+          // محاولة ثانية إن خالف الرد بنية الأصل: النماذج الصغيرة تخطئ أحيانًا في علامة أو معرّف
+          let problems = []
+          for (let attempt = 1; attempt <= 2; attempt++) {
+            const text = await runModel(account, token, system, sourceFor(section))
+            problems = validate(section, text)
+            if (!problems.length) { write(section, lang, text); break }
+          }
+          if (problems.length) throw new Error(problems.join('؛ '))
+          done++
+          console.log(`${lang}/${section.name} ✓ ${Math.round((Date.now() - started) / 1000)}ث`)
+        } catch (err) {
+          failed++
+          console.log(`${lang}/${section.name} ✗ ${err.message}`)
+          // الحصة اليومية نفدت: لا فائدة من بقية الأقسام اليوم
+          if (/neuron|daily|quota|4006/i.test(err.message)) quotaOut = true
         }
-        if (problems.length) throw new Error(problems.join('؛ '))
-        console.log('✓')
-      } catch (err) {
-        failed++
-        console.log(`✗ ${err.message}`)
-        // الحصة اليومية نفدت: لا فائدة من بقية الأقسام اليوم
-        if (/neuron|daily|quota|4006/i.test(err.message)) { console.error('نفدت حصة Workers AI المجانية لليوم؛ يكمل التشغيل التالي ما بقي.'); process.exit(1) }
       }
     }
   }
-  if (failed) process.exit(1)
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, todo.length) }, worker))
+
+  console.log(`ترجم ${done}، فشل ${failed}، أُجّل ${skipped}`)
+  if (quotaOut) console.error('نفدت حصة Workers AI المجانية لليوم؛ يكمل التشغيل التالي ما بقي.')
+  else if (skipped) console.error(`انتهت المهلة (${args.budget} دقيقة)؛ يكمل التشغيل التالي ما بقي.`)
+  if (failed || skipped) process.exit(1)
 }
 
 // ———————————————————————— التشغيل ————————————————————————

@@ -6,12 +6,16 @@
     "dev": "astro dev",
     "sync": "node ../scripts/sync-package.mjs && node ../scripts/check-sync-map.mjs",
     "build": "node ../scripts/check-sync-map.mjs && astro build && pagefind --site dist",
-    "preview": "astro preview",
+    "preview": "node ../scripts/static-server.mjs dist 4322",
+    "test:e2e": "npm run build && playwright test",
     "check:code": "node ../scripts/check-playground-code.mjs"
   },
   "dependencies": {
     "astro": "^7.4.14",
     "github-slugger": "^2.0.0",
     "pagefind": "^1.6.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }

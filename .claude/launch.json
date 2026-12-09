@@ -17,14 +17,10 @@
     },
     {
       "name": "site-preview",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "node",
       "runtimeArgs": [
-        "--prefix",
-        "site",
-        "run",
-        "preview",
-        "--",
-        "--port",
+        "scripts/static-server.mjs",
+        "site/dist",
         "4322"
       ],
       "port": 4322

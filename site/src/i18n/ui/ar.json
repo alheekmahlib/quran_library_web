@@ -93,5 +93,7 @@
   "docs.search": "ابحث في التوثيق",
   "docs.searchHint": "اضغط / للبحث",
   "changelog.title": "سجل التغييرات",
-  "changelog.intro": "من CHANGELOG الحزمة كما نُشر على pub.dev."
+  "changelog.intro": "من CHANGELOG الحزمة كما نُشر على pub.dev.",
+  "stage.error": "لم يُحمَّل العرض الحي. تأكد من الاتصال ثم أعد المحاولة.",
+  "stage.retry": "أعد المحاولة"
 }

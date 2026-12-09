@@ -1,6 +1,7 @@
 ---
 // المختبر: الصفحة الرئيسية. الخيارات ← العرض الحي ← كود Dart المقابل.
 import Base from '../../layouts/Base.astro'
+import '../../styles/embed.css'
 import { EMBED_PATH, LIBRARY_VERSION, READY_LANGS, type Lang } from '../../config/site.ts'
 import { DEFAULT_STATE, HIGHLIGHT_PRESETS, MODES } from '../../config/playground.ts'
 import { SURAHS } from '../../config/surahs.ts'
@@ -15,11 +16,11 @@ const t = useT(lang)
 const num = new Intl.NumberFormat(lang === 'ar' ? 'ar-u-nu-arab' : lang)
 const strings = clientStrings(lang, [
   'stage.page', 'stage.juz', 'code.copy', 'code.copied', 'code.share', 'code.shared',
-  'code.c.tajweed', 'code.c.navigate', 'code.c.audio', 'stage.frameTitle'
+  'code.c.tajweed', 'code.c.navigate', 'code.c.audio', 'stage.frameTitle', 'stage.loading', 'stage.error', 'stage.retry'
 ] as UIKey[])
 // خادم Astro المحلي لا يخدم index.html للمجلدات داخل public/، وCloudflare Pages يخدمه
 const embedSrc = import.meta.env.DEV ? `${EMBED_PATH}index.html` : EMBED_PATH
-const config = { lang, embed: embedSrc, version: LIBRARY_VERSION, strings }
+const config = { lang, embed: embedSrc, embedPath: EMBED_PATH, version: LIBRARY_VERSION, strings }
 ---
 <Base lang={lang} title={`${t('nav.playground')} · quran_library`} description={t('site.description')} active="playground">
   <main class="lab" id="lab" data-config={JSON.stringify(config)}>
@@ -114,7 +115,7 @@ const config = { lang, embed: embedSrc, version: LIBRARY_VERSION, strings }
       </div>
       <div class="viewport" id="viewport">
         <div class="device" id="device" data-device="phone">
-          <div class="screen" id="screen"><p class="loading">{t('stage.loading')}</p></div>
+          <div class="screen" id="screen"></div>
         </div>
       </div>
     </section>
@@ -160,24 +161,26 @@ const config = { lang, embed: embedSrc, version: LIBRARY_VERSION, strings }
 </Base>
 
 <script>
-  import { QuranEmbed } from '../../lib/quran-embed.ts'
+  import { QuranEmbed, posterPath } from '../../lib/quran-embed.ts'
   import {
-    DEVICE_SIZES, generateCode, parseRanges, renderMainTab, renderWidgetTab, stateFromQuery, stateToQuery, toPlain,
+    DEFAULT_STATE, DEVICE_SIZES, generateCode, parseRanges, renderMainTab, renderWidgetTab, stateFromQuery, stateToQuery, toPlain,
     type ChangeKey, type Device, type DisplayMode, type PlaygroundState
   } from '../../config/playground.ts'
 
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T
   const $$ = <T extends HTMLElement = HTMLElement>(sel: string) => [...document.querySelectorAll(sel)] as T[]
   const lab = $('#lab')
-  const config = JSON.parse(lab.dataset.config!) as { lang: string; embed: string; version: string; strings: Record<string, string> }
+  const config = JSON.parse(lab.dataset.config!) as { lang: string; embed: string; embedPath: string; version: string; strings: Record<string, string> }
   const S = config.strings
   const num = new Intl.NumberFormat(config.lang === 'ar' ? 'ar-u-nu-arab' : config.lang)
 
   const state: PlaygroundState = stateFromQuery(location.search)
 
   // ── العرض الحي ─────────────────────────────────────────────
-  $('#screen').replaceChildren()
+  // الصورة الثابتة تطابق الإعداد الافتراضي فقط (الصفحة ٥٠ على الهاتف)
   const embed = new QuranEmbed($('#screen'), {
+    poster: stateToQuery(state) === '' ? posterPath(config.embedPath, `playground-p${DEFAULT_STATE.page}`) : undefined,
+    text: { loading: S['stage.loading'], error: S['stage.error'], retry: S['stage.retry'] },
     src: config.embed,
     page: state.page,
     dark: state.dark,
@@ -383,8 +386,6 @@ const config = { lang, embed: embedSrc, version: LIBRARY_VERSION, strings }
   .device[data-device='desktop'] { border-radius: 12px; padding: 26px 0 0; background: #d9d5cc }
   .screen { width: 100%; height: 100%; border-radius: 25px; overflow: hidden; background: #faf7f0; display: grid }
   .device[data-device='desktop'] .screen { border-radius: 0 }
-  .screen :global(.quran-embed-frame) { display: block; width: 100%; height: 100%; border: 0 }
-  .loading { place-self: center; color: #6f7b79; font-size: 14px }
 
   .codebar { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 0 12px; border-bottom: 1px solid var(--code-rule) }
   .tab { border: 0; background: transparent; color: var(--code-muted); padding: 6px 10px; border-radius: var(--radius-s); font: 500 13px var(--mono); min-height: 32px }

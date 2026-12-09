@@ -65,6 +65,8 @@ class _EmbedAppState extends State<EmbedApp> {
     switch (msg['type']) {
       case 'setPage':
         currentPage = (msg['page'] as num).toInt();
+        // إن كانت إعادة بناء جارية فهذه هي الصفحة التي يجب أن تعود إليها
+        if (_restorePage != null) _restorePage = currentPage;
         QuranLibrary().jumpToPage(currentPage);
         // إن كانت الصفحة مفتوحة أصلًا فلن يُستدعى onPageChanged، فنرسلها بأنفسنا
         Future.delayed(
@@ -117,8 +119,11 @@ class _EmbedAppState extends State<EmbedApp> {
 
   int currentPage = 1;
 
+  /// الصفحة التي تعود إليها الشاشة بعد إعادة البناء (null إن لم تكن إعادة بناء جارية)
+  int? _restorePage;
+
   void _rebuild(VoidCallback change) {
-    final keep = currentPage;
+    _restorePage = currentPage;
     // المكتبة تقرأ primaryFocus.context.widget بعد كل إطار؛ إن بقي التركيز على عنصر من
     // الشاشة القديمة رُمي Null check. فننقل التركيز إلى عقدة ثابتة فوق الشاشة، وننتظر
     // إطارًا حتى يُطبَّق النقل، ثم نعيد البناء.
@@ -133,10 +138,11 @@ class _EmbedAppState extends State<EmbedApp> {
     });
     WidgetsBinding.instance.scheduleFrame();
     // الشاشة الجديدة تبدأ من أول المصحف، فنعيدها إلى الصفحة التي كان عليها القارئ
-    Future.delayed(
-      const Duration(milliseconds: 350),
-      () => QuranLibrary().jumpToPage(keep),
-    );
+    Future.delayed(const Duration(milliseconds: 350), () {
+      final page = _restorePage;
+      _restorePage = null;
+      if (page != null) QuranLibrary().jumpToPage(page);
+    });
   }
 
   void _send(Map<String, Object?> data) {

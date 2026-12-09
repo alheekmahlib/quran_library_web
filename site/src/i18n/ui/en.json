@@ -93,5 +93,7 @@
   "docs.search": "Search the docs",
   "docs.searchHint": "Press / to search",
   "changelog.title": "Changelog",
-  "changelog.intro": "From the package CHANGELOG as published on pub.dev."
+  "changelog.intro": "From the package CHANGELOG as published on pub.dev.",
+  "stage.error": "The live view did not load. Check your connection and try again.",
+  "stage.retry": "Try again"
 }

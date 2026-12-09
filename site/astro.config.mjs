@@ -19,9 +19,8 @@ function serveRawGzip(dir) {
 }
 const rawEmbedGzip = {
   name: 'raw-embed-gzip',
-  configureServer: server => { server.middlewares.use(serveRawGzip(server.config.publicDir)) },
-  // astro preview يخدم dist/
-  configurePreviewServer: server => { server.middlewares.use(serveRawGzip(join(server.config.root, 'dist'))) }
+  configureServer: server => { server.middlewares.use(serveRawGzip(server.config.publicDir)) }
+  // astro preview يتجاهل إضافات Vite، فمعاينة الموقع المبني بـ npm run preview (scripts/static-server.mjs)
 }
 
 export default defineConfig({

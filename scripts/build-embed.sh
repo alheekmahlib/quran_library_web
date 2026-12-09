@@ -14,6 +14,13 @@ fi
 OUT="$ROOT/site/public/embed/v$VERSION"
 echo "بناء العرض الحي لـ quran_library $VERSION ← $OUT"
 
+# إصدار Flutter المختبَر مثبّت في embed/.flutter-version (وسير عمل CI يقرؤه)
+WANT_FLUTTER="$(tr -d '[:space:]' < "$EMBED/.flutter-version")"
+HAVE_FLUTTER="$(flutter --version --machine 2>/dev/null | sed -n 's/.*"frameworkVersion": *"\([^"]*\)".*/\1/p')"
+if [[ "$HAVE_FLUTTER" != "$WANT_FLUTTER" ]]; then
+  echo "تنبيه: Flutter المثبّت $HAVE_FLUTTER والمختبَر $WANT_FLUTTER (embed/.flutter-version)" >&2
+fi
+
 cd "$EMBED"
 flutter pub get
 flutter build web --release --no-tree-shake-icons --base-href "/embed/v$VERSION/"
@@ -24,3 +31,6 @@ cp -R build/web "$OUT"
 # ملف يقرؤه الموقع ليعرف الإصدار المبني فعلًا
 printf '{ "version": "%s" }\n' "$VERSION" > "$OUT/embed.json"
 echo "تم: $(find "$OUT" -type f | wc -l | tr -d ' ') ملفًا"
+
+# صور ثابتة تظهر حتى يجهز العرض الحي (تحتاج Chromium من Playwright)
+node "$ROOT/scripts/capture-posters.mjs"

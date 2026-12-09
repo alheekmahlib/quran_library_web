@@ -1,0 +1,12 @@
+# العرض الحي: مسار كل إصدار ثابت لا يتغير، فيُخزَّن بلا انتهاء
+/embed/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
+
+# بيانات المصحف المضغوطة تفكّها المكتبة بنفسها؛ لا تُرسل كـ Content-Encoding
+/embed/*.gz
+  Content-Type: application/octet-stream
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

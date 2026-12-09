@@ -1,0 +1,47 @@
+/* رموز التصميم: كل لون ومسافة ونصف قطر يُعرَّف هنا مرة واحدة. */
+:root {
+  --bg: #f3f1ec;
+  --panel: #fbfaf7;
+  --ink: #142221;
+  --ink-2: #4c5a58;
+  --ink-3: #6f7b79;
+  --rule: #dcd8cf;
+  --brand: #145261;
+  --brand-ink: #ffffff;
+  --accent: #1e93a5;
+  --ok: #2f9e6e;
+  --code-bg: #10201f;
+  --code-ink: #dfe9e6;
+  --code-rule: #22322f;
+  --code-muted: #8fa29e;
+  --tk-k: #7fd3df;
+  --tk-s: #e8c48a;
+  --tk-n: #f2a07b;
+  --tk-c: #889c98;
+
+  --radius-s: 6px;
+  --radius: 10px;
+  --radius-l: 14px;
+
+  --sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --top-h: 56px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0f1615;
+    --panel: #151e1d;
+    --ink: #e6ecea;
+    --ink-2: #a9b5b2;
+    --ink-3: #8a9693;
+    --rule: #26312f;
+    --brand: #3fb3c4;
+    --brand-ink: #062226;
+    --accent: #5cc4d3;
+    --code-bg: #0a1211;
+    color-scheme: dark;
+  }
+}

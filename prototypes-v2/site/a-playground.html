@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر quran_library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #f3f1ec;
+    --panel: #fbfaf7;
+    --ink: #142221;
+    --ink-2: #4c5a58;
+    --ink-3: #7d8987;
+    --rule: #dcd8cf;
+    --brand: #145261;
+    --brand-ink: #ffffff;
+    --accent: #2cacbf;
+    --code-bg: #10201f;
+    --code-ink: #dfe9e6;
+    --tok-k: #7fd3df;
+    --tok-s: #e8c48a;
+    --tok-n: #f2a07b;
+    --tok-c: #7c918d;
+    --radius: 10px;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1615; --panel: #151e1d; --ink: #e6ecea; --ink-2: #a9b5b2; --ink-3: #75817e; --rule: #26312f;
+      --brand: #3fb3c4; --brand-ink: #062226; --code-bg: #0a1211;
+    }
+  }
+  * { box-sizing: border-box }
+  html, body { margin: 0 }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased }
+  button, input, select { font: inherit; color: inherit }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+  code, .mono { font-family: var(--mono); direction: ltr; unicode-bidi: isolate }
+
+  /* شريط علوي */
+  .top { display: flex; align-items: center; gap: 20px; height: 56px; padding: 0 20px; border-bottom: 1px solid var(--rule); background: var(--panel); position: sticky; top: 0; z-index: 5 }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; text-decoration: none; color: inherit }
+  .brand svg { width: 26px; height: 26px }
+  .brand small { font: 500 12px var(--mono); color: var(--ink-3) }
+  .top nav { display: flex; gap: 4px; margin-inline-start: 12px }
+  .top nav a { padding: 6px 12px; border-radius: 6px; color: var(--ink-2); text-decoration: none; font-weight: 500 }
+  .top nav a[aria-current] { color: var(--ink); background: var(--bg) }
+  .top nav a:hover { color: var(--ink) }
+  .top .end { margin-inline-start: auto; display: flex; gap: 8px; align-items: center }
+  .ghost { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink-2); font-size: 14px; background: transparent; cursor: pointer }
+  .ghost:hover { color: var(--ink); border-color: var(--ink-3) }
+
+  /* التخطيط الرئيسي: خيارات | جهاز | كود */
+  .lab { display: grid; grid-template-columns: 300px minmax(0, 1fr) 380px; height: calc(100vh - 56px); min-height: 640px }
+  .opts { border-inline-end: 1px solid var(--rule); background: var(--panel); overflow: auto; padding: 8px 0 24px }
+  .stage { display: flex; flex-direction: column; min-width: 0 }
+  .code { border-inline-start: 1px solid var(--rule); background: var(--code-bg); color: var(--code-ink); display: flex; flex-direction: column; min-width: 0 }
+
+  .group { padding: 14px 20px; border-bottom: 1px solid var(--rule) }
+  .group:last-child { border-bottom: 0 }
+  .group h3 { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--ink-3); display: flex; justify-content: space-between; align-items: baseline }
+  .group h3 code { font-size: 11px; font-weight: 400; color: var(--ink-3) }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px }
+  .row label { font-weight: 500 }
+  .hint { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.55 }
+
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: 2px }
+  .seg button { border: 0; background: transparent; padding: 7px 6px; border-radius: 6px; cursor: pointer; font-size: 13.5px; color: var(--ink-2); min-height: 34px }
+  .seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); font-weight: 600 }
+
+  .modes { display: grid; gap: 4px }
+  .modes button { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; text-align: start; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; cursor: pointer; min-height: 44px }
+  .modes button:hover { background: var(--bg) }
+  .modes button[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 7%, transparent) }
+  .modes svg { width: 34px; height: 26px; color: var(--ink-3) }
+  .modes button[aria-pressed="true"] svg { color: var(--brand) }
+  .modes b { display: block; font-weight: 600; font-size: 14px }
+  .modes span { display: block; font-size: 12px; color: var(--ink-3); line-height: 1.4 }
+
+  .switch { position: relative; width: 40px; height: 24px; flex: none }
+  .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer }
+  .switch span { position: absolute; inset: 0; border-radius: 99px; background: var(--rule); transition: background .18s }
+  .switch span::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .18s }
+  .switch input:checked + span { background: var(--brand) }
+  .switch input:checked + span::after { transform: translateX(-16px) }
+  .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px }
+
+  .field { display: flex; gap: 6px }
+  .field input, .field select { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg) }
+  .field input.mono { text-align: left }
+  .btn { height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--brand); color: var(--brand-ink); font-weight: 600; cursor: pointer; white-space: nowrap }
+  .btn:hover { filter: brightness(1.08) }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
+  .chips button { border: 1px solid var(--rule); background: transparent; border-radius: 99px; padding: 3px 10px; font-size: 12.5px; cursor: pointer; color: var(--ink-2) }
+  .chips button:hover { border-color: var(--brand); color: var(--brand) }
+
+  /* منطقة الجهاز */
+  .stagebar { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px; border-bottom: 1px solid var(--rule) }
+  .stagebar .seg { width: 260px }
+  .status { font-size: 13px; color: var(--ink-2); margin-inline-start: auto; display: flex; gap: 14px; align-items: center }
+  .status b { color: var(--ink); font-weight: 600 }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3) }
+  .live i { width: 7px; height: 7px; border-radius: 50%; background: #2f9e6e; box-shadow: 0 0 0 3px color-mix(in srgb, #2f9e6e 20%, transparent) }
+  .viewport { flex: 1; position: relative; overflow: hidden;
+    background-image: radial-gradient(var(--rule) 1px, transparent 1px); background-size: 18px 18px }
+  .device { position: absolute; left: 50%; top: 50%; background: #0d1413; border-radius: 34px; padding: 10px; box-shadow: 0 30px 60px -20px rgba(20,34,33,.35), 0 0 0 1px rgba(0,0,0,.05); transform-origin: center; transition: width .3s, height .3s, border-radius .3s }
+  .device[data-size="desktop"] { border-radius: 12px; padding: 0; overflow: hidden }
+  .device[data-size="desktop"]::before { content: ''; display: block; height: 26px; background: #e6e3dc; border-bottom: 1px solid #d6d2c8 }
+  .screen { width: 100%; height: 100%; border-radius: 25px; overflow: hidden; background: #faf7f0 }
+  .device[data-size="desktop"] .screen { border-radius: 0; height: calc(100% - 26px) }
+  .quran-embed-frame { display: block; width: 100%; height: 100%; border: 0 }
+
+  /* لوحة الكود */
+  .codebar { display: flex; align-items: center; gap: 4px; height: 52px; padding: 0 12px; border-bottom: 1px solid #22322f }
+  .codebar button.tab { border: 0; background: transparent; color: #8fa29e; padding: 6px 10px; border-radius: 6px; cursor: pointer; font: 500 13px var(--mono) }
+  .codebar button.tab[aria-selected="true"] { color: #fff; background: #1c2e2b }
+  .copy { margin-inline-start: auto; border: 1px solid #2c403c; background: transparent; color: #c9d7d3; border-radius: 6px; height: 30px; padding: 0 10px; cursor: pointer; font-size: 12.5px }
+  .copy:hover { border-color: #4a6560; color: #fff }
+  pre { margin: 0; padding: 18px 20px; overflow: auto; flex: 1; direction: ltr; text-align: left; font: 13px/1.75 var(--mono); tab-size: 2 }
+  .k { color: var(--tok-k) } .s { color: var(--tok-s) } .n { color: var(--tok-n) } .c { color: var(--tok-c); font-style: italic }
+  .flash { animation: flash .9s ease-out }
+  @keyframes flash { from { background: rgba(44,172,191,.28) } to { background: transparent } }
+  .events { border-top: 1px solid #22322f; flex: 0 0 210px; display: flex; flex-direction: column; min-height: 0 }
+  .events h4 { margin: 0; padding: 10px 20px 6px; font: 600 12px var(--sans); color: #8fa29e }
+  .events ol { list-style: none; margin: 0; padding: 0 20px 14px; overflow: auto; direction: ltr; text-align: left; font: 12px/1.7 var(--mono); color: #b5c6c2 }
+  .events li span { color: #6f8580 }
+
+  /* أسفل الصفحة: البدء السريع */
+  .quick { max-width: 1080px; margin: 0 auto; padding: 72px 24px 96px; display: grid; grid-template-columns: 1fr 1.25fr; gap: 56px }
+  .quick h2 { margin: 0 0 12px; font-size: 30px; line-height: 1.3; letter-spacing: -.01em }
+  .quick p { margin: 0 0 16px; color: var(--ink-2); max-width: 46ch }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: 14px }
+  .steps li { counter-increment: s; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px }
+  .steps li::before { content: counter(s, arabic-indic) ' · '; color: var(--brand); font-weight: 700 }
+  .steps li b { font-weight: 600 }
+  .steps pre { background: var(--code-bg); color: var(--code-ink); border-radius: 8px; margin-top: 10px; padding: 12px 14px; font-size: 12.5px }
+  .meta { display: flex; gap: 24px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-3) }
+  .meta b { display: block; color: var(--ink); font-size: 20px; font-weight: 600 }
+
+  @media (max-width: 1180px) {
+    .lab { grid-template-columns: 280px minmax(0, 1fr); height: auto }
+    .code { grid-column: 1 / -1; min-height: 420px; border-inline-start: 0; border-top: 1px solid var(--rule) }
+    .viewport { min-height: 720px }
+  }
+  @media (max-width: 760px) {
+    .top nav, .brand small { display: none }
+    .top { gap: 10px; padding: 0 12px }
+    .lab { grid-template-columns: 1fr }
+    .opts { order: 2; border-inline-end: 0 }
+    .stage { order: 1 }
+    .code { order: 3 }
+    .stagebar .seg { width: 200px }
+    .status .pg { display: none }
+    .viewport { min-height: 640px; padding: 12px }
+    .quick { grid-template-columns: 1fr; gap: 32px; padding: 48px 16px 64px }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="12" height="22" rx="2" fill="#145261"/><rect x="17" y="5" width="12" height="22" rx="2" fill="#2cacbf"/><path d="M6 11h6M6 15h6M6 19h4M20 11h6M20 15h6M20 19h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+    مكتبة القرآن <small>quran_library 5.0.1</small>
+  </a>
+  <nav aria-label="أقسام الموقع">
+    <a href="#" aria-current="page">المختبر</a>
+    <a href="#quick">البدء</a>
+    <a href="b-docs.html">التوثيق</a>
+    <a href="https://pub.dev/packages/quran_library/changelog">سجل التغييرات</a>
+  </nav>
+  <div class="end">
+    <a class="ghost" href="https://github.com/alheekmahlib/quran_library">GitHub</a>
+    <a class="ghost" href="https://pub.dev/packages/quran_library">pub.dev</a>
+  </div>
+</header>
+
+<main class="lab">
+  <aside class="opts" aria-label="خيارات المكتبة">
+    <section class="group">
+      <h3>المظهر <code>isDark</code></h3>
+      <div class="seg" role="group" aria-label="المظهر">
+        <button type="button" data-dark="0" aria-pressed="true">فاتح</button>
+        <button type="button" data-dark="1" aria-pressed="false">داكن</button>
+      </div>
+    </section>
+
+    <section class="group">
+      <h3>نمط العرض <code>QuranDisplayMode</code></h3>
+      <div class="modes" id="modes"></div>
+      <p class="hint">بعض الأنماط تحتاج شاشة عريضة. غيّر حجم الجهاز من الأعلى لترى الفرق.</p>
+    </section>
+
+    <section class="group">
+      <h3>الصفحة</h3>
+      <div class="row"><label for="tajweed">تلوين التجويد</label><span class="switch"><input id="tajweed" type="checkbox"><span></span></span></div>
+      <div class="row"><label for="chrome">واجهة المكتبة الكاملة</label><span class="switch"><input id="chrome" type="checkbox" checked><span></span></span></div>
+      <p class="hint">عند إيقافها تظهر الصفحة وحدها، دون الشريط العلوي ومشغّل الصوت وشريط الأنماط.</p>
+    </section>
+
+    <section class="group">
+      <h3>التنقل <code>jumpTo…</code></h3>
+      <div class="field">
+        <input id="page" type="number" min="1" max="604" value="50" inputmode="numeric" aria-label="رقم الصفحة">
+        <button class="btn" type="button" id="goPage">انتقل</button>
+      </div>
+      <div class="field" style="margin-top:8px">
+        <select id="surah" aria-label="الانتقال إلى سورة"></select>
+      </div>
+    </section>
+
+    <section class="group">
+      <h3>تمييز الآيات <code>highlightedRangesText</code></h3>
+      <div class="field">
+        <input id="ranges" class="mono" value="2:255-2:257" aria-label="نطاقات الآيات" spellcheck="false">
+        <button class="btn" type="button" id="goHl">ميّز</button>
+      </div>
+      <div class="chips">
+        <button type="button" data-hl="2:255-2:257" data-page="42">آية الكرسي</button>
+        <button type="button" data-hl="18:1-18:10" data-page="293">أول الكهف</button>
+        <button type="button" data-hl="36:1-36:12" data-page="440">يس</button>
+        <button type="button" data-hl="">بلا تمييز</button>
+      </div>
+    </section>
+
+    <section class="group">
+      <h3>التلاوة <code>playAyah</code></h3>
+      <div class="field">
+        <input id="ayahRef" class="mono" value="1:1" aria-label="السورة والآية" spellcheck="false">
+        <button class="btn" type="button" id="play">شغّل</button>
+        <button class="ghost" type="button" id="stop">إيقاف</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="stage" aria-label="العرض الحي">
+    <div class="stagebar">
+      <div class="seg" role="group" aria-label="حجم الجهاز">
+        <button type="button" data-size="phone" aria-pressed="true">هاتف</button>
+        <button type="button" data-size="tablet" aria-pressed="false">لوحي</button>
+        <button type="button" data-size="desktop" aria-pressed="false">سطح مكتب</button>
+      </div>
+      <div class="status" aria-live="polite">
+        <span class="pg">صفحة <b id="stPage">٥٠</b></span>
+        <span id="stSurah"></span>
+        <span class="live"><i></i>quran_library حيّة</span>
+      </div>
+    </div>
+    <div class="viewport" id="viewport">
+      <div class="device" id="device" data-size="phone"><div class="screen" id="screen"></div></div>
+    </div>
+  </section>
+
+  <section class="code" aria-label="الكود المقابل">
+    <div class="codebar" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="widget">widget.dart</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="main">main.dart</button>
+      <button class="copy" type="button" id="copy">نسخ</button>
+    </div>
+    <pre id="code" aria-live="off"></pre>
+    <div class="events">
+      <h4>الأحداث القادمة من المكتبة</h4>
+      <ol id="events"></ol>
+    </div>
+  </section>
+</main>
+
+<section class="quick" id="quick">
+  <div>
+    <h2>من المختبر إلى تطبيقك في ثلاث خطوات</h2>
+    <p>كل ما تغيّره في المختبر يكتب الكود المقابل له. انسخه وضعه في تطبيقك، فتحصل على الشاشة نفسها التي تراها.</p>
+    <p>التفاصيل الكاملة لكل معامل في <a href="b-docs.html">التوثيق</a>، وهو يُولَّد من ملف README نفسه، فلا يتأخر عن آخر إصدار.</p>
+    <div class="meta">
+      <div><b>604</b>صفحة مضمّنة</div>
+      <div><b>5</b>أنماط عرض</div>
+      <div><b>6</b>منصات</div>
+    </div>
+  </div>
+  <ol class="steps">
+    <li><b>أضف المكتبة</b><pre>flutter pub add quran_library</pre></li>
+    <li><b>هيّئها قبل runApp</b><pre><span class="k">await</span> QuranLibrary.init();</pre></li>
+    <li><b>اعرض المصحف</b><pre>QuranLibraryScreen(parentContext: context)</pre></li>
+  </ol>
+</section>
+
+<script type="module">
+import { QuranEmbed, SURAHS } from './shared/quran-embed.js'
+
+const $ = s => document.querySelector(s)
+const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d])
+
+const MODES = [
+  ['defaultMode', 'صفحات تُقلَّب', 'صفحتان على الشاشة العريضة', '<rect x="9" y="3" width="16" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8h10M12 12h10M12 16h7" stroke="currentColor" stroke-width="1.4"/>'],
+  ['singleScrollable', 'تمرير عمودي', 'صفحة واحدة تمرّ إلى الأسفل', '<rect x="9" y="1" width="16" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 6h10M12 10h10M12 14h10M12 18h10" stroke="currentColor" stroke-width="1.4"/><path d="M30 9v8m-2-2 2 2 2-2" stroke="currentColor" stroke-width="1.4" fill="none"/>'],
+  ['dualPage', 'صفحتان متجاورتان', 'للشاشات العريضة والأفقية', '<rect x="2" y="3" width="14" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="18" y="3" width="14" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>'],
+  ['quranWithTafsirSide', 'المصحف مع التفسير', 'لوحة تفسير بجانب الصفحة', '<rect x="2" y="3" width="16" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M21 6h11M21 10h11M21 14h8M21 18h11" stroke="currentColor" stroke-width="1.4"/>'],
+  ['ayahWithTafsirInline', 'آية ثم تفسيرها', 'التفسير تحت كل آية', '<path d="M4 5h26M4 9h26" stroke="currentColor" stroke-width="1.8"/><path d="M6 13h22M6 16h18" stroke="currentColor" stroke-width="1.1" opacity=".7"/><path d="M4 21h26" stroke="currentColor" stroke-width="1.8"/>']
+]
+
+const state = { dark: false, mode: 'defaultMode', tajweed: false, chrome: true, page: 50, highlight: '', size: 'phone' }
+
+// العرض الحي
+const embed = new QuranEmbed($('#screen'), { page: state.page, chrome: 'full', mode: 'defaultMode', tajweed: false })
+
+// أنماط العرض
+$('#modes').innerHTML = MODES.map(([id, title, sub, icon]) =>
+  `<button type="button" data-mode="${id}" aria-pressed="${id === state.mode}"><svg viewBox="0 0 34 26" aria-hidden="true">${icon}</svg><div><b>${title}</b><span>${sub}</span></div></button>`).join('')
+
+$('#surah').innerHTML = '<option value="">انتقل إلى سورة…</option>' + SURAHS.map(([name], i) => `<option value="${i + 1}">${ar(i + 1)}. ${name}</option>`).join('')
+
+function press(group, attr, value) {
+  for (const b of document.querySelectorAll(`${group} [${attr}]`)) b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(value)))
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button')
+  if (!b) return
+  if (b.dataset.dark) { state.dark = b.dataset.dark === '1'; press('.opts', 'data-dark', b.dataset.dark); embed.setDark(state.dark); render('isDark') }
+  if (b.dataset.mode) { state.mode = b.dataset.mode; press('#modes', 'data-mode', state.mode); embed.setMode(state.mode); render('setDisplayMode') }
+  if (b.dataset.size) { state.size = b.dataset.size; press('.stagebar', 'data-size', state.size); fit() }
+  if (b.dataset.hl !== undefined) { $('#ranges').value = b.dataset.hl; applyHighlight(+b.dataset.page || 0) }
+  if (b.dataset.tab) { for (const t of document.querySelectorAll('[data-tab]')) t.setAttribute('aria-selected', String(t === b)); render() }
+})
+
+$('#tajweed').addEventListener('change', e => { state.tajweed = e.target.checked; embed.setTajweed(state.tajweed); render('isTajweedEnabled') })
+$('#chrome').addEventListener('change', e => { state.chrome = e.target.checked; embed.setChrome(state.chrome ? 'full' : 'page'); render('useDefaultAppBar') })
+$('#goPage').addEventListener('click', () => { state.page = +$('#page').value || 1; embed.setPage(state.page); render('jumpToPage') })
+$('#page').addEventListener('keydown', e => { if (e.key === 'Enter') $('#goPage').click() })
+$('#surah').addEventListener('change', e => { if (!e.target.value) return; embed.jumpToSurah(+e.target.value); state.surahJump = +e.target.value; render('jumpToSurah'); e.target.value = '' })
+$('#goHl').addEventListener('click', () => applyHighlight())
+function applyHighlight(page) {
+  state.highlight = $('#ranges').value.trim()
+  embed.highlight(state.highlight ? state.highlight.split(/[,\s]+/).filter(Boolean) : [])
+  const first = state.highlight.match(/^(\d+):/)
+  if (page) setTimeout(() => embed.setPage(page), 700)
+  else if (first) setTimeout(() => embed.jumpToSurah(+first[1]), 700)
+  render('highlightedRangesText')
+}
+$('#play').addEventListener('click', () => {
+  const [s, a] = $('#ayahRef').value.split(':').map(Number)
+  if (s && a) { embed.playAyah(s, a); state.play = [s, a]; render('playAyah') }
+})
+$('#stop').addEventListener('click', () => embed.stopAudio())
+
+// الأحداث من المكتبة
+const log = (name, detail) => {
+  const li = document.createElement('li')
+  li.innerHTML = `<span>${new Date().toLocaleTimeString('en-GB')}</span> ${name}(${detail})`
+  $('#events').prepend(li)
+  while ($('#events').children.length > 30) $('#events').lastChild.remove()
+}
+embed.on('ready', () => log('ready', ''))
+embed.on('page', e => {
+  state.page = e.page
+  $('#page').value = e.page
+  $('#stPage').textContent = ar(e.page)
+  $('#stSurah').textContent = [e.surahs.map(s => s.ar).join('، '), e.juz ? `الجزء ${ar(e.juz)}` : ''].filter(Boolean).join(' · ')
+  log('onPageChanged', e.page)
+})
+embed.on('ayah', e => log('onAyahLongPress', `${e.surah}:${e.ayah}`))
+
+// حجم الجهاز: يُصغَّر الجهاز ليتسع في المساحة المتاحة
+const SIZES = { phone: [390, 800], tablet: [820, 1080], desktop: [1280, 800] }
+function fit() {
+  const device = $('#device'), vp = $('#viewport')
+  const [w, h] = SIZES[state.size]
+  device.dataset.size = state.size
+  device.style.width = w + 'px'
+  device.style.height = h + 'px'
+  const scale = Math.min(1, (vp.clientWidth - 48) / w, (vp.clientHeight - 48) / h)
+  device.style.transform = `translate(-50%, -50%) scale(${scale})`
+}
+new ResizeObserver(fit).observe($('#viewport'))
+
+// توليد كود Dart من الحالة
+const k = t => `<span class="k">${t}</span>`, s = t => `<span class="s">${t}</span>`, n = t => `<span class="n">${t}</span>`, c = t => `<span class="c">${t}</span>`
+function line(text, key, changed) { return changed && key === changed ? `<span class="flash">${text}</span>` : text }
+function widgetCode(changed) {
+  const hl = state.highlight
+  const out = []
+  if (state.mode !== 'defaultMode') out.push(line(`QuranCtrl.instance.setDisplayMode(QuranDisplayMode.${n(state.mode)});`, 'setDisplayMode', changed), '')
+  if (state.tajweed) out.push(line(`${c('// يُبدَّل أيضًا من زر التجويد في الشريط العلوي')}\nQuranCtrl.instance.state.isTajweedEnabled.value = ${k('true')};`, 'isTajweedEnabled', changed), '')
+  out.push(`${hl ? 'QuranPagesScreen' : 'QuranLibraryScreen'}(`)
+  out.push(`  parentContext: context,`)
+  if (state.dark) out.push(line(`  isDark: ${k('true')},`, 'isDark', changed))
+  out.push(`  appLanguageCode: ${s("'ar'")},`)
+  if (hl) out.push(`  startPage: ${n(1)},`, `  endPage: ${n(604)},`, line(`  highlightedRangesText: [${hl.split(/[,\s]+/).filter(Boolean).map(r => s(`'${r}'`)).join(', ')}],`, 'highlightedRangesText', changed))
+  if (!state.chrome) {
+    out.push(line(`  useDefaultAppBar: ${k('false')},`, 'useDefaultAppBar', changed))
+    if (!hl) out.push(line(`  isShowTabBar: ${k('false')},`, 'useDefaultAppBar', changed), line(`  isShowDisplayModeBar: ${k('false')},`, 'useDefaultAppBar', changed))
+    out.push(line(`  isShowAudioSlider: ${k('false')},`, 'useDefaultAppBar', changed))
+  }
+  out.push(`  onPageChanged: (index) => debugPrint(${s("'page ${index + 1}'")}),`)
+  out.push(`)`)
+  out.push('', c('// التنقل من أي مكان في تطبيقك'))
+  out.push(line(state.surahJump && changed === 'jumpToSurah' ? `QuranLibrary().jumpToSurah(${n(state.surahJump)});` : `QuranLibrary().jumpToPage(${n(state.page)});`, changed === 'jumpToSurah' ? 'jumpToSurah' : 'jumpToPage', changed))
+  if (state.play) out.push('', line(`${k('await')} QuranLibrary().playAyah(\n  context: context,\n  currentAyahUniqueNumber: QuranCtrl.instance\n      .getAyahUQBySurahAndAyah(${n(state.play[0])}, ${n(state.play[1])})!,\n  playSingleAyah: ${k('false')},\n);`, 'playAyah', changed))
+  return out.join('\n')
+}
+function mainCode() {
+  return [
+    `${k('import')} ${s("'package:flutter/material.dart'")};`,
+    `${k('import')} ${s("'package:quran_library/quran_library.dart'")};`,
+    '',
+    `Future&lt;${k('void')}&gt; main() ${k('async')} {`,
+    `  WidgetsFlutterBinding.ensureInitialized();`,
+    `  ${k('await')} QuranLibrary.init();`,
+    `  runApp(${k('const')} MyApp());`,
+    `}`,
+    '',
+    c('// pubspec.yaml'),
+    c('// dependencies:'),
+    c('//   quran_library: ^5.0.1')
+  ].join('\n')
+}
+function render(changed) {
+  const tab = document.querySelector('[data-tab][aria-selected="true"]').dataset.tab
+  $('#code').innerHTML = tab === 'main' ? mainCode() : widgetCode(changed)
+}
+$('#copy').addEventListener('click', async () => {
+  await navigator.clipboard.writeText($('#code').textContent)
+  $('#copy').textContent = 'نُسخ'
+  setTimeout(() => ($('#copy').textContent = 'نسخ'), 1400)
+})
+render()
+fit()
+</script>
+</body>
+</html>

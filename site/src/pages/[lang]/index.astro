@@ -1,0 +1,434 @@
+---
+// المختبر: الصفحة الرئيسية. الخيارات ← العرض الحي ← كود Dart المقابل.
+import Base from '../../layouts/Base.astro'
+import { EMBED_PATH, LIBRARY_VERSION, READY_LANGS, type Lang } from '../../config/site.ts'
+import { DEFAULT_STATE, HIGHLIGHT_PRESETS, MODES } from '../../config/playground.ts'
+import { SURAHS } from '../../config/surahs.ts'
+import { clientStrings, useT, type UIKey } from '../../i18n/index.ts'
+
+export function getStaticPaths() {
+  return READY_LANGS.map(l => ({ params: { lang: l.code } }))
+}
+
+const lang = Astro.params.lang as Lang
+const t = useT(lang)
+const num = new Intl.NumberFormat(lang === 'ar' ? 'ar-u-nu-arab' : lang)
+const strings = clientStrings(lang, [
+  'stage.page', 'stage.juz', 'code.copy', 'code.copied', 'code.share', 'code.shared',
+  'code.c.tajweed', 'code.c.navigate', 'code.c.audio', 'stage.frameTitle'
+] as UIKey[])
+// خادم Astro المحلي لا يخدم index.html للمجلدات داخل public/، وCloudflare Pages يخدمه
+const embedSrc = import.meta.env.DEV ? `${EMBED_PATH}index.html` : EMBED_PATH
+const config = { lang, embed: embedSrc, version: LIBRARY_VERSION, strings }
+---
+<Base lang={lang} title={`${t('nav.playground')} · quran_library`} description={t('site.description')} active="playground">
+  <main class="lab" id="lab" data-config={JSON.stringify(config)}>
+    <aside class="opts" aria-label={t('opts.label')}>
+      <section class="group">
+        <h2>{t('opts.appearance')} <code>isDark</code></h2>
+        <div class="seg" role="group" aria-label={t('opts.appearance')}>
+          <button type="button" data-dark="0" aria-pressed={String(!DEFAULT_STATE.dark)}>{t('opts.light')}</button>
+          <button type="button" data-dark="1" aria-pressed={String(DEFAULT_STATE.dark)}>{t('opts.dark')}</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2>{t('opts.mode')} <code>QuranDisplayMode</code></h2>
+        <div class="modes">
+          {MODES.map(m => (
+            <button type="button" data-mode={m.id} aria-pressed={String(m.id === DEFAULT_STATE.mode)}>
+              <svg viewBox="0 0 34 26" aria-hidden="true" set:html={m.icon} />
+              <span><b>{t(`mode.${m.id}` as UIKey)}</b><span>{t(`mode.${m.id}.sub` as UIKey)}</span></span>
+            </button>
+          ))}
+        </div>
+        <p class="hint">{t('opts.mode.hint')}</p>
+      </section>
+
+      <section class="group">
+        <h2>{t('opts.page')}</h2>
+        <label class="row"><span>{t('opts.tajweed')}</span><span class="switch"><input id="tajweed" type="checkbox"><span></span></span></label>
+        <label class="row"><span>{t('opts.chrome')}</span><span class="switch"><input id="chrome" type="checkbox" checked><span></span></span></label>
+        <p class="hint">{t('opts.chrome.hint')}</p>
+        <div class="row">
+          <span>{t('opts.libLang')} <code>appLanguageCode</code></span>
+          <div class="seg seg-s" role="group" aria-label={t('opts.libLang')}>
+            <button type="button" data-liblang="ar" aria-pressed="true">ar</button>
+            <button type="button" data-liblang="en" aria-pressed="false">en</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2>{t('opts.nav')} <code>jumpTo…</code></h2>
+        <div class="field">
+          <input id="page" type="number" min="1" max="604" value={DEFAULT_STATE.page} inputmode="numeric" aria-label={t('opts.pageNumber')}>
+          <button class="btn" type="button" id="goPage">{t('opts.go')}</button>
+        </div>
+        <div class="field">
+          <select id="surah" aria-label={t('opts.surah')}>
+            <option value="">{t('opts.surah')}</option>
+            {SURAHS.map(([ar, en], i) => <option value={i + 1}>{num.format(i + 1)}. {lang === 'ar' ? ar : en}</option>)}
+          </select>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2>{t('opts.highlight')} <code>highlightedRangesText</code></h2>
+        <div class="field">
+          <input id="ranges" class="mono" placeholder="2:255-2:257" aria-label={t('opts.highlight.input')} spellcheck="false">
+          <button class="btn" type="button" id="goHl">{t('opts.highlight.apply')}</button>
+        </div>
+        <div class="chips">
+          {HIGHLIGHT_PRESETS.map(p => <button type="button" data-hl={p.ranges} data-page={p.page}>{t(p.key as UIKey)}</button>)}
+          <button type="button" data-hl="">{t('opts.highlight.none')}</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2>{t('opts.audio')} <code>playAyah</code></h2>
+        <div class="field">
+          <input id="ayahRef" class="mono" value="1:1" aria-label={t('opts.audio.ref')} spellcheck="false">
+          <button class="btn" type="button" id="play">{t('opts.audio.play')}</button>
+          <button class="ghost" type="button" id="stop">{t('opts.audio.stop')}</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <a class="ghost reset" href={`/${lang}/`}>{t('opts.reset')}</a>
+      </section>
+    </aside>
+
+    <section class="stage" aria-label={t('stage.label')}>
+      <div class="stagebar">
+        <div class="seg" role="group" aria-label={t('stage.device')}>
+          <button type="button" data-device="phone" aria-pressed="true">{t('stage.phone')}</button>
+          <button type="button" data-device="tablet" aria-pressed="false">{t('stage.tablet')}</button>
+          <button type="button" data-device="desktop" aria-pressed="false">{t('stage.desktop')}</button>
+        </div>
+        <div class="status" aria-live="polite">
+          <span id="stPage"></span>
+          <span id="stSurah" class="hide-s"></span>
+          <span class="live"><i></i>{t('stage.live')}</span>
+        </div>
+      </div>
+      <div class="viewport" id="viewport">
+        <div class="device" id="device" data-device="phone">
+          <div class="screen" id="screen"><p class="loading">{t('stage.loading')}</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="code" aria-label={t('code.label')}>
+      <div class="codebar" role="tablist">
+        <button class="tab" role="tab" type="button" aria-selected="true" data-tab="widget">widget.dart</button>
+        <button class="tab" role="tab" type="button" aria-selected="false" data-tab="main">main.dart</button>
+        <span class="spacer"></span>
+        <button class="codebtn" type="button" id="share">{t('code.share')}</button>
+        <button class="codebtn" type="button" id="copy">{t('code.copy')}</button>
+      </div>
+      <pre id="code" tabindex="0"></pre>
+      <div class="events">
+        <h3>{t('code.events')}</h3>
+        <ol id="events"></ol>
+      </div>
+    </section>
+  </main>
+
+  <section class="quick" id="start">
+    <div>
+      <h2>{t('quick.title')}</h2>
+      <p>{t('quick.p1')}</p>
+      <p>{t('quick.p2')} <a href={`/${lang}/docs/`}>{t('nav.docs')}</a></p>
+      <div class="meta">
+        <div><b>{num.format(604)}</b>{t('quick.pages')}</div>
+        <div><b>{num.format(5)}</b>{t('quick.modes')}</div>
+        <div><b>{num.format(6)}</b>{t('quick.platforms')}</div>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><b>{t('quick.step1')}</b><pre>flutter pub add quran_library</pre></li>
+      <li><b>{t('quick.step2')}</b><pre><span class="tk-k">await</span> QuranLibrary.init();</pre></li>
+      <li><b>{t('quick.step3')}</b><pre>QuranLibraryScreen(parentContext: context)</pre></li>
+    </ol>
+  </section>
+
+  <footer class="foot">
+    <span>{t('footer.license')}</span>
+    <span>{t('footer.fonts')}</span>
+  </footer>
+</Base>
+
+<script>
+  import { QuranEmbed } from '../../lib/quran-embed.ts'
+  import {
+    DEVICE_SIZES, generateCode, parseRanges, renderMainTab, renderWidgetTab, stateFromQuery, stateToQuery, toPlain,
+    type ChangeKey, type Device, type DisplayMode, type PlaygroundState
+  } from '../../config/playground.ts'
+
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T
+  const $$ = <T extends HTMLElement = HTMLElement>(sel: string) => [...document.querySelectorAll(sel)] as T[]
+  const lab = $('#lab')
+  const config = JSON.parse(lab.dataset.config!) as { lang: string; embed: string; version: string; strings: Record<string, string> }
+  const S = config.strings
+  const num = new Intl.NumberFormat(config.lang === 'ar' ? 'ar-u-nu-arab' : config.lang)
+
+  const state: PlaygroundState = stateFromQuery(location.search)
+
+  // ── العرض الحي ─────────────────────────────────────────────
+  $('#screen').replaceChildren()
+  const embed = new QuranEmbed($('#screen'), {
+    src: config.embed,
+    page: state.page,
+    dark: state.dark,
+    lang: state.libLang,
+    chrome: state.chrome ? 'full' : 'page',
+    mode: state.mode,
+    tajweed: state.tajweed,
+    title: S['stage.frameTitle']
+  })
+  const initialRanges = parseRanges(state.highlight)
+  if (initialRanges.length) {
+    embed.highlight(initialRanges)
+    setTimeout(() => embed.setPage(state.page), 700)
+  }
+
+  // ── مزامنة الواجهة مع الحالة ────────────────────────────────
+  function press(attr: string, value: string) {
+    for (const b of $$(`[${attr}]`)) b.setAttribute('aria-pressed', String(b.getAttribute(attr) === value))
+  }
+  function syncControls() {
+    press('data-dark', state.dark ? '1' : '0')
+    press('data-mode', state.mode)
+    press('data-device', state.device)
+    press('data-liblang', state.libLang)
+    $<HTMLInputElement>('#tajweed').checked = state.tajweed
+    $<HTMLInputElement>('#chrome').checked = state.chrome
+    $<HTMLInputElement>('#page').value = String(state.page)
+    $<HTMLInputElement>('#ranges').value = state.highlight
+  }
+
+  let lastChange: ChangeKey | undefined
+  function update(changed?: ChangeKey) {
+    lastChange = changed
+    renderCode()
+    history.replaceState(null, '', location.pathname + stateToQuery(state))
+  }
+
+  // ── الكود ──────────────────────────────────────────────────
+  const comments = { tajweed: S['code.c.tajweed'], navigate: S['code.c.navigate'], audio: S['code.c.audio'] }
+  const activeTab = () => $$('[data-tab]').find(t => t.getAttribute('aria-selected') === 'true')!.dataset.tab
+  function renderCode() {
+    $('#code').innerHTML = activeTab() === 'main'
+      ? renderMainTab(config.version)
+      : renderWidgetTab(generateCode(state, comments), lastChange)
+  }
+
+  // ── الأحداث من عناصر التحكم ─────────────────────────────────
+  document.addEventListener('click', e => {
+    const b = (e.target as HTMLElement).closest('button')
+    if (!b) return
+    const d = b.dataset
+    if (d.dark) { state.dark = d.dark === '1'; press('data-dark', d.dark); embed.setDark(state.dark); update('dark') }
+    if (d.mode) { state.mode = d.mode as DisplayMode; press('data-mode', d.mode); embed.setMode(state.mode); update('mode') }
+    if (d.liblang) { state.libLang = d.liblang as 'ar' | 'en'; press('data-liblang', d.liblang); embed.setLang(state.libLang); update('libLang') }
+    if (d.device) { state.device = d.device as Device; press('data-device', d.device); fit(); update() }
+    if (d.hl !== undefined) { $<HTMLInputElement>('#ranges').value = d.hl; applyHighlight(Number(d.page) || 0) }
+    if (d.tab) { for (const t of $$('[data-tab]')) t.setAttribute('aria-selected', String(t === b)); renderCode() }
+  })
+
+  $<HTMLInputElement>('#tajweed').addEventListener('change', e => {
+    state.tajweed = (e.target as HTMLInputElement).checked; embed.setTajweed(state.tajweed); update('tajweed')
+  })
+  $<HTMLInputElement>('#chrome').addEventListener('change', e => {
+    state.chrome = (e.target as HTMLInputElement).checked; embed.setChrome(state.chrome ? 'full' : 'page'); update('chrome')
+  })
+
+  $('#goPage').addEventListener('click', () => {
+    const page = Math.min(604, Math.max(1, Number($<HTMLInputElement>('#page').value) || 1))
+    state.page = page; state.surah = null; embed.setPage(page); update('page')
+  })
+  $('#page').addEventListener('keydown', e => { if ((e as KeyboardEvent).key === 'Enter') $('#goPage').click() })
+
+  // انتقال إلى سورة: يبقى jumpToSurah في الكود حتى يقلّب القارئ الصفحة بنفسه
+  let surahJumpPending = false
+  $<HTMLSelectElement>('#surah').addEventListener('change', e => {
+    const select = e.target as HTMLSelectElement
+    if (!select.value) return
+    state.surah = Number(select.value); surahJumpPending = true
+    embed.jumpToSurah(state.surah); update('surah')
+    select.value = ''
+  })
+
+  $('#goHl').addEventListener('click', () => applyHighlight(0))
+  $('#ranges').addEventListener('keydown', e => { if ((e as KeyboardEvent).key === 'Enter') applyHighlight(0) })
+  function applyHighlight(page: number) {
+    const ranges = parseRanges($<HTMLInputElement>('#ranges').value)
+    state.highlight = ranges.join(', ')
+    embed.highlight(ranges)
+    const first = ranges[0]?.match(/^(\d+):/)
+    if (page) setTimeout(() => embed.setPage(page), 700)
+    else if (first) setTimeout(() => embed.jumpToSurah(Number(first[1])), 700)
+    update('highlight')
+  }
+
+  $('#play').addEventListener('click', () => {
+    const [surah, ayah] = $<HTMLInputElement>('#ayahRef').value.split(':').map(Number)
+    if (!(surah >= 1 && surah <= 114 && ayah >= 1)) return
+    state.play = [surah, ayah]; embed.playAyah(surah, ayah); update('play')
+  })
+  $('#stop').addEventListener('click', () => embed.stopAudio())
+
+  // ── أحداث المكتبة ──────────────────────────────────────────
+  const log = (name: string, detail: string) => {
+    const li = document.createElement('li')
+    const time = document.createElement('span')
+    time.textContent = new Date().toLocaleTimeString('en-GB')
+    li.append(time, ` ${name}(${detail})`)
+    $('#events').prepend(li)
+    while ($('#events').children.length > 30) $('#events').lastElementChild!.remove()
+  }
+  embed.on('ready', e => log('ready', `v${e.v ?? 1}`))
+  embed.on('page', e => {
+    state.page = e.page
+    if (surahJumpPending) surahJumpPending = false
+    else state.surah = null
+    $<HTMLInputElement>('#page').value = String(e.page)
+    $('#stPage').textContent = `${S['stage.page']} ${num.format(e.page)}`
+    const names = e.surahs.map(s => (config.lang === 'ar' ? s.ar : s.en)).join(' · ')
+    $('#stSurah').textContent = [names, e.juz ? `${S['stage.juz']} ${num.format(e.juz)}` : ''].filter(Boolean).join(' — ')
+    log('onPageChanged', String(e.page))
+    update()
+  })
+  embed.on('ayah', e => log('onAyahLongPress', `${e.surah}:${e.ayah}`))
+
+  // ── حجم الجهاز: يُصغَّر ليتسع في المساحة المتاحة ─────────────
+  function fit() {
+    const device = $('#device'), vp = $('#viewport')
+    const [w, h] = DEVICE_SIZES[state.device]
+    device.dataset.device = state.device
+    device.style.width = `${w}px`
+    device.style.height = `${h}px`
+    const scale = Math.min(1, (vp.clientWidth - 32) / w, (vp.clientHeight - 32) / h)
+    device.style.transform = `translate(-50%, -50%) scale(${scale})`
+  }
+  new ResizeObserver(fit).observe($('#viewport'))
+
+  // ── نسخ ومشاركة ────────────────────────────────────────────
+  async function flashButton(btn: HTMLElement, text: string, done: string, value: string) {
+    try { await navigator.clipboard.writeText(value) } catch { return }
+    btn.textContent = done
+    setTimeout(() => (btn.textContent = text), 1400)
+  }
+  $('#copy').addEventListener('click', e => flashButton(e.currentTarget as HTMLElement, S['code.copy'], S['code.copied'], toPlain($('#code').innerHTML)))
+  $('#share').addEventListener('click', e => flashButton(e.currentTarget as HTMLElement, S['code.share'], S['code.shared'], location.href))
+
+  syncControls()
+  renderCode()
+  fit()
+</script>
+
+<style>
+  .lab { display: grid; grid-template-columns: 300px minmax(0, 1fr) 400px; height: calc(100vh - var(--top-h)); min-height: 660px }
+  .opts { border-inline-end: 1px solid var(--rule); background: var(--panel); overflow: auto; padding: 4px 0 24px }
+  .stage { display: flex; flex-direction: column; min-width: 0 }
+  .code { border-inline-start: 1px solid var(--rule); background: var(--code-bg); color: var(--code-ink); display: flex; flex-direction: column; min-width: 0; min-height: 0 }
+
+  .group { padding: 14px 20px; border-bottom: 1px solid var(--rule) }
+  .group:last-child { border-bottom: 0 }
+  .group h2 { margin: 0 0 10px; font-size: 12.5px; font-weight: 600; color: var(--ink-3); display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+  .group h2 code { font-size: 11px; font-weight: 400 }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 500; cursor: pointer }
+  .row code { font-size: 11px; color: var(--ink-3); font-weight: 400 }
+  .hint { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.55 }
+  .reset { width: 100% }
+
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: 2px }
+  .seg button { border: 0; background: transparent; padding: 6px; border-radius: var(--radius-s); font-size: 13.5px; color: var(--ink-2); min-height: 36px }
+  .seg button[aria-pressed='true'] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08); font-weight: 600 }
+  .seg-s { width: 104px; font-family: var(--mono) }
+
+  .modes { display: grid; gap: 4px }
+  .modes button { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; text-align: start; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; min-height: 48px }
+  .modes button:hover { background: var(--bg) }
+  .modes button[aria-pressed='true'] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, transparent) }
+  .modes svg { width: 34px; height: 26px; color: var(--ink-3) }
+  .modes button[aria-pressed='true'] svg { color: var(--brand) }
+  .modes b { display: block; font-weight: 600; font-size: 14px }
+  .modes b + span { display: block; font-size: 12px; color: var(--ink-3); line-height: 1.4 }
+
+  .switch { position: relative; width: 42px; height: 24px; flex: none }
+  .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1 }
+  .switch span { position: absolute; inset: 0; border-radius: 99px; background: var(--rule); transition: background .18s }
+  .switch span::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: inset-inline-start .18s }
+  .switch input:checked + span { background: var(--brand) }
+  .switch input:checked + span::after { inset-inline-start: 21px }
+  .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px }
+
+  .field { display: flex; gap: 6px }
+  .field + .field { margin-top: 8px }
+  .field input, .field select { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg) }
+  .field input.mono { text-align: left; direction: ltr }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
+  .chips button { border: 1px solid var(--rule); background: transparent; border-radius: 99px; padding: 4px 11px; font-size: 12.5px; color: var(--ink-2); min-height: 30px }
+  .chips button:hover { border-color: var(--brand); color: var(--brand) }
+
+  .stagebar { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border-bottom: 1px solid var(--rule) }
+  .stagebar .seg { width: 270px; flex: none }
+  .status { font-size: 13px; color: var(--ink-2); margin-inline-start: auto; display: flex; gap: 14px; align-items: center; min-width: 0; white-space: nowrap; overflow: hidden }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3) }
+  .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent) }
+  .viewport { flex: 1; position: relative; overflow: hidden; background-image: radial-gradient(var(--rule) 1px, transparent 1px); background-size: 18px 18px }
+  .device { position: absolute; left: 50%; top: 50%; background: #0d1413; border-radius: 34px; padding: 10px; box-shadow: 0 30px 60px -20px rgb(20 34 33 / .35); transform-origin: center }
+  .device[data-device='desktop'] { border-radius: 12px; padding: 26px 0 0; background: #d9d5cc }
+  .screen { width: 100%; height: 100%; border-radius: 25px; overflow: hidden; background: #faf7f0; display: grid }
+  .device[data-device='desktop'] .screen { border-radius: 0 }
+  .screen :global(.quran-embed-frame) { display: block; width: 100%; height: 100%; border: 0 }
+  .loading { place-self: center; color: #6f7b79; font-size: 14px }
+
+  .codebar { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 0 12px; border-bottom: 1px solid var(--code-rule) }
+  .tab { border: 0; background: transparent; color: var(--code-muted); padding: 6px 10px; border-radius: var(--radius-s); font: 500 13px var(--mono); min-height: 32px }
+  .tab[aria-selected='true'] { color: #fff; background: #1c2e2b }
+  .spacer { flex: 1 }
+  .codebtn { border: 1px solid #2c403c; background: transparent; color: #c9d7d3; border-radius: var(--radius-s); min-height: 32px; padding: 0 10px; font-size: 12.5px }
+  .codebtn:hover { border-color: #4a6560; color: #fff }
+  #code { margin: 0; padding: 18px 20px; overflow: auto; flex: 1; min-height: 0; direction: ltr; text-align: left; font: 13px/1.75 var(--mono); tab-size: 2; white-space: pre }
+  #code :global(.tk-k) { color: var(--tk-k) }
+  #code :global(.tk-s) { color: var(--tk-s) }
+  #code :global(.tk-n) { color: var(--tk-n) }
+  #code :global(.tk-c) { color: var(--tk-c); font-style: italic }
+  #code :global(.flash) { animation: flash .9s ease-out }
+  @keyframes flash { from { background: rgb(44 172 191 / .3) } to { background: transparent } }
+  .events { border-top: 1px solid var(--code-rule); flex: 0 0 200px; display: flex; flex-direction: column; min-height: 0 }
+  .events h3 { margin: 0; padding: 10px 20px 6px; font-size: 12px; font-weight: 600; color: var(--code-muted) }
+  .events ol { list-style: none; margin: 0; padding: 0 20px 14px; overflow: auto; direction: ltr; text-align: left; font: 12px/1.7 var(--mono); color: #b5c6c2 }
+  .events :global(li span) { color: #7d938e }
+
+  .quick { max-width: 1080px; margin: 0 auto; padding: 72px 24px 80px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 56px }
+  .quick h2 { margin: 0 0 12px; font-size: 30px; line-height: 1.3 }
+  .quick p { margin: 0 0 14px; color: var(--ink-2); max-width: 48ch }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: 14px }
+  .steps li { counter-increment: s; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px }
+  .steps li::before { content: counter(s) ' · '; color: var(--brand); font-weight: 700 }
+  :global([lang='ar']) .steps li::before { content: counter(s, arabic-indic) ' · ' }
+  .steps pre { background: var(--code-bg); color: var(--code-ink); border-radius: 8px; margin: 10px 0 0; padding: 12px 14px; font: 12.5px/1.6 var(--mono); direction: ltr; text-align: left; overflow-x: auto }
+  .steps .tk-k { color: var(--tk-k) }
+  .meta { display: flex; gap: 28px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-3) }
+  .meta b { display: block; color: var(--ink); font-size: 22px; font-weight: 600 }
+  .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 24px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-3) }
+
+  @media (max-width: 1200px) {
+    .lab { grid-template-columns: 280px minmax(0, 1fr); height: auto }
+    .stage { min-height: 760px }
+    .code { grid-column: 1 / -1; height: 520px; border-inline-start: 0; border-top: 1px solid var(--rule) }
+  }
+  @media (max-width: 760px) {
+    .lab { grid-template-columns: minmax(0, 1fr) }
+    .stage { order: 1; min-height: 680px }
+    .opts { order: 2; border-inline-end: 0; border-top: 1px solid var(--rule) }
+    .code { order: 3 }
+    .stagebar .seg { width: auto; flex: 1 }
+    .hide-s, .live { display: none }
+    .quick { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 48px 16px 56px }
+  }
+</style>

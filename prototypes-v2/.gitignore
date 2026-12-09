@@ -1,0 +1,4 @@
+# ناتج بناء Flutter يُنسخ إلى site/embed عند كل بناء
+embed/build/
+embed/.dart_tool/
+site/embed/

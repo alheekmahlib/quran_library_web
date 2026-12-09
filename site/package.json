@@ -1,0 +1,14 @@
+{
+  "name": "quran-library-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:code": "node ../scripts/check-playground-code.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  }
+}

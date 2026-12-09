@@ -1,0 +1,70 @@
+---
+import { LIBRARY_VERSION, LINKS, READY_LANGS, type Lang } from '../config/site.ts'
+import { useT } from '../i18n/index.ts'
+import Logo from './Logo.astro'
+
+interface Props { lang: Lang; path: string; active?: 'playground' | 'docs' }
+const { lang, path, active } = Astro.props
+const t = useT(lang)
+---
+<header class="top">
+  <a class="brand" href={`/${lang}/`}>
+    <Logo />
+    <span>{t('site.title')}</span>
+    <small class="mono">quran_library {LIBRARY_VERSION}</small>
+  </a>
+  <nav class="nav" aria-label={t('nav.sections')}>
+    <a href={`/${lang}/`} aria-current={active === 'playground' ? 'page' : undefined}>{t('nav.playground')}</a>
+    <a href={`/${lang}/docs/`} aria-current={active === 'docs' ? 'page' : undefined}>{t('nav.docs')}</a>
+    <a href={LINKS.changelog}>{t('nav.changelog')}</a>
+  </nav>
+  <div class="end">
+    <a class="ghost hide-s" href={LINKS.github}>GitHub</a>
+    <a class="ghost hide-s" href={LINKS.pub}>pub.dev</a>
+    <div class="langs" role="group" aria-label={t('nav.language')}>
+      {READY_LANGS.map(l => (
+        <a
+          href={`/${l.code}/${path}`}
+          hreflang={l.code}
+          lang={l.code}
+          aria-current={l.code === lang ? 'true' : undefined}
+          data-keep-query
+        >{l.code === 'ar' ? 'ع' : l.code.toUpperCase()}</a>
+      ))}
+    </div>
+  </div>
+</header>
+
+<script>
+  // تبديل اللغة يحافظ على إعداد المختبر الحالي (?page=…&mode=…)
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-keep-query]')) {
+    a.addEventListener('click', () => { a.href = a.pathname + location.search })
+  }
+</script>
+
+<style>
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 20px;
+    height: var(--top-h); padding: 0 20px;
+    border-bottom: 1px solid var(--rule); background: var(--panel);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 700; font-size: 16px; white-space: nowrap }
+  .brand small { font-size: 12px; font-weight: 500; color: var(--ink-3) }
+  .nav { display: flex; gap: 4px; margin-inline-start: 8px }
+  .nav a { padding: 6px 12px; border-radius: var(--radius-s); color: var(--ink-2); text-decoration: none; font-weight: 500 }
+  .nav a:hover { color: var(--ink) }
+  .nav a[aria-current='page'] { color: var(--ink); background: var(--bg) }
+  .end { margin-inline-start: auto; display: flex; align-items: center; gap: 8px }
+  .langs { display: flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden }
+  .langs a { display: grid; place-items: center; min-width: 36px; min-height: 34px; padding: 0 8px; color: var(--ink-2); text-decoration: none; font-size: 13px; font-weight: 600 }
+  .langs a[aria-current='true'] { background: var(--bg); color: var(--ink) }
+  @media (max-width: 860px) {
+    .nav a:not([aria-current]) { display: none }
+    .brand small, .hide-s { display: none }
+  }
+  @media (max-width: 480px) {
+    .top { gap: 10px; padding: 0 12px }
+    .nav { display: none }
+  }
+</style>

@@ -2,10 +2,10 @@
 title: "Word Info"
 order: 13
 anchor: "word-info"
-version: "5.2.0"
+version: "5.3.1"
 sourceHash: "1d1a6914506d"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 5.3.1 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 Tap any word in the Mushaf (when `enableWordSelection` is on) to open a bottom sheet with four tabs. Each tab's data is downloaded the first time it's needed.
 

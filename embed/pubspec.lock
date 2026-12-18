@@ -633,10 +633,10 @@ packages:
     dependency: "direct main"
     description:
       name: quran_library
-      sha256: "247cafc11d0840764dab1eec53178ffc30d7af2c600a6fc220f0b08a7d8cb3a4"
+      sha256: ee5000259406ffd59dc132564aa08bcf8a7186b7a19ca325b9601455467b5104
       url: "https://pub.dev"
     source: hosted
-    version: "5.2.0"
+    version: "5.3.1"
   record:
     dependency: transitive
     description:

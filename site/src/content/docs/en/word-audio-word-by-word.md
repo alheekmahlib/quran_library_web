@@ -2,10 +2,10 @@
 title: "Word Audio (Word-by-Word)"
 order: 14
 anchor: "word-audio-word-by-word"
-version: "5.2.0"
+version: "5.3.1"
 sourceHash: "d3f58ec5d9d5"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 5.3.1 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 Call `QuranLibrary.initWordAudio()` once after `init()`. It uses a public CDN and needs no authentication. Once initialized, play buttons also appear in the word-info sheet.
 

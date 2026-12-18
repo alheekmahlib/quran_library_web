@@ -2,10 +2,10 @@
 title: "AI Recitation Checking (Tasmee)"
 order: 19
 anchor: "ai-recitation-checking-tasmee"
-version: "5.2.0"
+version: "5.3.1"
 sourceHash: "0977c9cfee4b"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 5.3.1 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 AI-powered memorization checking. Toggle Tasmeeʿ mode from the microphone button in the top bar. The page's words are hidden (the ayah-end numbers stay visible), the audio controls step aside, and a record/stop bar appears.
 

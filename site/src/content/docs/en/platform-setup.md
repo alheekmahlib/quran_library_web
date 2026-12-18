@@ -2,10 +2,10 @@
 title: "Platform Setup"
 order: 3
 anchor: "platform-setup"
-version: "5.2.0"
+version: "5.3.1"
 sourceHash: "044252e1748a"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 5.3.1 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 ## Android
 

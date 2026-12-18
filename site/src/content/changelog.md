@@ -1,6 +1,45 @@
 ---
-version: "5.2.0"
+version: "5.3.1"
 ---
+## 5.3.1
+
+* **FIX:**
+  * The library could keep reporting "no internet" after the app returned from the background, because a network change that happened meanwhile was never delivered. The connection is now checked again when the app resumes, and a disconnect that was still being confirmed when the app was paused is dropped.
+  * Networks reported as `other`, `bluetooth` or `satellite` were treated as offline; iOS can report a VPN as `other`. `other` and `bluetooth` now count as connected, and `satellite` counts as mobile data, so `streamAndSave` does not save ayahs over it unless saving on mobile data is on.
+  * `QuranLibrary.init()` threw when the first network check failed on the device. It now completes, and the check is repeated after 3 seconds, then at growing intervals up to 1 minute.
+
+## 5.3.0
+
+* **ADD:**
+  * Three ways to play a surah's ayahs (`playAyah(playSingleAyah: false)`), set with `AyahPlaybackMode`:
+    * `downloadFirst` (default, the previous behavior): when the surah is not fully downloaded, the ayah download manager opens on it. Playback now starts by itself once the surah finishes downloading, and a new "Play now without downloading" button streams it right away.
+    * `streamAndSave`: playback starts at once; each ayah plays from its local file when there is one and streams otherwise, while the next 5 ayahs are saved in the background so the surah becomes available offline. Saving stops when playback is paused or stopped.
+    * `streamOnly`: playback starts at once by streaming and nothing is saved.
+  * Users pick the mode at the top of the ayah download manager (also in the reciter dialog's downloads tab). In `streamAndSave` a switch decides whether ayahs are saved on mobile data (off by default). Choices are saved between sessions.
+  * `QuranLibrary().configureAyahPlayback(defaultMode:, defaultSaveOnMobileData:, allowUserToChange:)` sets the defaults; `allowUserToChange: false` hides the picker and enforces them. `setAyahPlaybackMode`, `ayahPlaybackMode`, `setSaveAyahsOnMobileData` and `saveAyahsOnMobileData` read or change the values from code.
+  * `QuranLibrary().showAyahDownloadManager(context, ...)` (and `AudioCtrl.showAyahDownloadManager`) opens the ayah download manager from code.
+  * `AyahDownloadManagerStyle` has text fields for the new picker and banner (`playbackModeTitleText`, `downloadFirstModeText`, `playNowText`, …).
+  * Apps can plug in their own downloader (for example a background download service) so downloads continue when the user leaves the app:
+    * `QuranLibrary.audioDownloader` for surah and ayah audio: the download manager, single ayahs and the background saving of `streamAndSave` all go through it.
+    * `TasmeeModelService.defaultDownloader` (or the `downloader:` constructor parameter) for the tasmee speech model.
+    * Both take the same function, `Future<String> Function(String url, {void Function(double progress)? onProgress, CancelToken? cancelToken})` (`AudioFileDownloader` / `TasmeeModelDownloader`): it downloads the URL and returns the path of the finished file, which the library checks and moves into place. Empty or incomplete files are deleted and count as failed downloads, and a file returned after the download was cancelled is discarded. When it is `null` (the default) the library downloads with Dio as before.
+    * `CancelToken` is exported from `quran_library`, so a downloader does not need its own `dio` dependency. The README has a full example with `background_downloader`.
+
+* **CHANGED:**
+  * Single ayahs (`playSingleAyah: true`) follow the mode too: in `streamOnly`, or in `streamAndSave` on mobile data with saving off, they stream without being downloaded.
+  * Offline, `playAyah(playSingleAyah: false)` plays the downloaded ayahs that follow the current one and stops at the first missing ayah, instead of refusing to play.
+
+* **FIX:**
+  * Playing a surah's ayahs could stay on a loading state forever: the "is the surah downloaded?" answer was read before the download sheet and reused after it, so playback never started even after downloading.
+  * Building the ayah playlist was O(n²): the URL list was rebuilt for every ayah, and every media item looked the surah up twice among all 6236 ayahs. Long surahs such as Al-Baqarah took seconds to start, especially on web.
+  * Downloads are atomic: bytes go to a temporary file that is renamed only when complete, so an interrupted or empty download no longer counts as a downloaded file. Downloads time out (20 s to connect, 45 s without data) instead of hanging.
+  * `startDownloadSurah` returned only when the surah finished playing or was paused when the file was already downloaded. It now returns as soon as playback starts.
+  * Tapping the loading indicator now cancels the download started for that ayah; before, the ayah started playing once the download finished even though the user had stopped it.
+  * The loading and downloading states are reset on every exit path, `downloadSurah` no longer reports "playing" before its download succeeds, and a failed download shows a message.
+  * The download manager could show ayahs as missing that had just finished downloading, because the startup scan (now run in the background) overwrote them. Empty files are no longer counted as downloaded there either.
+  * The progress slider no longer breaks when the file size is unknown.
+  * Deleting a surah's ayahs also removes temporary files left by downloads interrupted when the app was closed.
+
 ## 5.2.0
 
 * **ADD:**

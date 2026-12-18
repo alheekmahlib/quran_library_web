@@ -2,7 +2,7 @@
 title: "Overview"
 order: 0
 anchor: ""
-version: "5.2.0"
+version: "5.3.1"
 sourceHash: "6720cdad13b1"
 ---
 # Quran Library

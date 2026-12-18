@@ -1,16 +1,16 @@
 ---
-title: "Ses Oynatma"
+title: "Ses Çalma"
 order: 16
 anchor: "audio-playback"
-version: "5.2.0"
-sourceHash: "db94006fab25"
+version: "5.3.0"
+sourceHash: "bf69ff391692"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-Oynatma, sistem medya kontrolleriyle arka planda çalışır (bkz. [Platform Kurulumu](../platform-setup/)).
+Çalma işlemi, sistem medya kontrolleri ile arka planda çalışır (bkz. [Platform Kurulumu](../platform-setup/)).
 
-## Ayet oynatma {#ayah-playback}
+## Ayet çalma {#ayah-playback}
 
 ```dart
 final quran = QuranLibrary();
@@ -25,7 +25,32 @@ await quran.seekNextAyah(context: context, currentAyahUniqueNumber: 5);
 await quran.seekPreviousAyah(context: context, currentAyahUniqueNumber: 10);
 ```
 
-## Sure oynatma {#surah-playback}
+### Bir surenin ayetlerinin nasıl çalındığı {#how-a-surahs-ayahs-are-played}
+
+`playSingleAyah` değeri `false` olduğunda ve sure tam olarak indirilmemişse, `AyahPlaybackMode` ne olacağına karar verir:
+
+| Mod | Davranış |
+|---|---|
+| `downloadFirst` (varsayılan) | Sure üzerinde ayet indirme yöneticisini açar. İndirme bittiğinde çalma kendiliğinden başlar veya **İndirmeden hemen oynat** seçeneği ile akış (streaming) yoluyla hemen başlar. |
+| `streamAndSave` | Eksik ayetleri akış yoluyla oynatarak hemen başlar ve surenin çevrimdışı kullanılabilmesi için sonraki 5 ayeti arka planda kaydeder. Etkinleştirilmediği sürece mobil veri üzerinden kaydetme kapalıdır. |
+| `streamOnly` | Akış yoluyla hemen başlar; hiçbir şey kaydedilmez. |
+
+Kullanıcılar modu ayet indirme yöneticisinin üst kısmından seçer ve seçim kaydedilir. Web üzerinde her mod akış yoluyla çalışır.
+
+```dart
+// Defaults for your app; users can still change them unless allowUserToChange is false.
+quran.configureAyahPlayback(
+  defaultMode: AyahPlaybackMode.streamAndSave,
+  defaultSaveOnMobileData: false,
+  allowUserToChange: true,
+);
+
+quran.setAyahPlaybackMode(AyahPlaybackMode.streamOnly); // e.g. from your settings screen
+quran.setSaveAyahsOnMobileData(true);
+await quran.showAyahDownloadManager(context);
+```
+
+## Sure çalma {#surah-playback}
 
 ```dart
 await quran.playSurah(context: context, surahNumber: 18);
@@ -39,6 +64,8 @@ await quran.seekToPreviousSurah();  // before Al-Fatihah, wraps around to An-Nas
 await quran.startDownloadSurah(surahNumber: 2); // plays it instead if already downloaded
 quran.cancelDownloadSurah();                    // deletes the partial files
 ```
+
+Kullanıcı uygulamadan ayrıldığında indirmelerin devam etmesini sağlamak için bir arka plan indirme servisi bağlayın: bkz. [Özel downloader](../advanced/#custom-downloader-background-downloads).
 
 ## Devam etme {#resume}
 
@@ -57,7 +84,7 @@ await quran.playLastPosition();
 | --- | --- |
 | Abdul Basit, Al-Minshawi, Al-Husary, Ahmed Al-Ajmi, Maher Al-Muaiqly, Saud Al-Shuraim, Abdullah Al-Juhany, Fares Abbad, Muhammad Ayyub, Maher Al-Muaiqly (Mujawwad), Yasser Al-Dosari (Mujawwad), Ali Jaber | Tüm ayet kârileri, ayrıca Saad Al-Ghamdi, Mustafa Al-Azzawi, Nasser Al-Qatami, Qader Al-Kurdi, Shirzad Taher, Abdulrahman Al-Ousi, Wadee Al-Yamani, Yasser Al-Dosari, Ahmed Al-Nufais (Mujawwad), Badr Al-Turki |
 
-Kullanıcılar kâriyi ses oynatıcıdan seçer. Kendi listenizi kullanmak için herhangi bir Kur'an ekranını açmadan **önce** ayarlayın:
+Kullanıcılar ses oynatıcıdan bir kâri seçer. Kendi listenizi kullanmak için, herhangi bir Kur'an ekranını açmadan **önce** ayarlayın:
 
 ```dart
 ReadersConstants.customAyahReaders = [
@@ -71,9 +98,9 @@ ReadersConstants.customAyahReaders = [
 ReadersConstants.customSurahReaders = [ /* … */ ];
 ```
 
-## Bildirim simgesi {#notification-icon}
+## Bildirim ikonu {#notification-icon}
 
-Arka plan oynatma bildirimi (Android, iOS, macOS) varsayılan olarak paket logosunu gösterir. Logo pakete dahildir, bu yüzden çevrimdışı çalışır. Kendi simgenizi göstermek için ekrana verin: `QuranLibraryScreen` üzerinde `appIconPathForPlayAudioInBackground`, `QuranPagesScreen` ve `SurahDisplayScreen` üzerinde `appIconUrlForPlayAudioInBackground`. Koddan da ayarlayabilirsiniz:
+Arka plan çalma bildirimi (Android, iOS, macOS) varsayılan olarak paket logosunu gösterir. Paket içine dahil edilmiştir, bu nedenle çevrimdışı çalışır. Kendi ikonunuzu göstermek için bunu ekrana iletin: `QuranLibraryScreen` üzerinde `appIconPathForPlayAudioInBackground` veya `QuranPagesScreen` ve `SurahDisplayScreen` üzerinde `appIconUrlForPlayAudioInBackground`. Ayrıca kod üzerinden de ayarlayabilirsiniz:
 
 ```dart
 await AudioCtrl.instance.updateAppIconUrl('assets/images/app_icon.png');
@@ -82,18 +109,18 @@ await AudioCtrl.instance.resetAppIconToDefault();
 
 Kabul edilen değerler:
 
-| Biçim | Örnek |
+| Form | Örnek |
 | --- | --- |
-| `pubspec.yaml` dosyanızda tanımlı herhangi bir varlık | `assets/images/app_icon.png`, `images/logo.png`, `packages/my_pkg/icon.png` |
-| `http(s)` URL'si (internet gerekir) | `https://example.com/icon.png` |
-| `file://` URI'si veya mutlak dosya yolu | `/data/user/0/…/icon.png` |
+| `pubspec.yaml` dosyanızda tanımlanmış herhangi bir asset | `assets/images/app_icon.png`, `images/logo.png`, `packages/my_pkg/icon.png` |
+| `http(s)` URL (internet gerektirir) | `https://example.com/icon.png` |
+| `file://` URI veya mutlak dosya yolu | `/data/user/0/…/icon.png` |
 
-Simge yüklenemezse paket logosu kullanılır. `updateAppIconUrl` metodunu aynı değerle yeniden çağırmak hiçbir şey yapmaz.
+İkon yüklenemezse paket logosu kullanılır. `updateAppIconUrl` metodunu aynı değerle tekrar çağırmak bir işlem yapmaz.
 
 ## Ses stilleri {#audio-styles}
 
-- `ayahStyle: AyahAudioStyle.defaults(...)`: ayet oynatıcı çubuğu ve kâri iletişim kutusu.
-- `surahStyle: SurahAudioStyle.defaults(...)`: sure oynatıcı.
+- `ayahStyle: AyahAudioStyle.defaults(...)`: ayet oynatıcı çubuğu ve kâri diyaloğu.
+- `surahStyle: SurahAudioStyle.defaults(...)`: sure oynatıcısı.
 - `ayahDownloadManagerStyle: AyahDownloadManagerStyle.defaults(...)`: ayet indirme yöneticisi sayfası.
 
 ## Tam örnek {#complete-example}

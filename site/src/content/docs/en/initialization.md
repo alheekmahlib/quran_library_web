@@ -2,10 +2,10 @@
 title: "Initialization"
 order: 4
 anchor: "initialization"
-version: "5.2.0"
+version: "5.3.1"
 sourceHash: "3766d0380659"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 5.3.1 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 Call `QuranLibrary.init()` once, before `runApp`:
 

@@ -2,13 +2,13 @@
 title: "Pemutaran Audio"
 order: 16
 anchor: "audio-playback"
-version: "5.2.0"
-sourceHash: "db94006fab25"
+version: "5.3.0"
+sourceHash: "bf69ff391692"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-Pemutaran berjalan di latar belakang dengan kontrol media sistem (lihat [Pengaturan Platform](../platform-setup/)).
+Pemutaran berjalan di latar belakang dengan kontrol media sistem (lihat [Platform Setup](../platform-setup/)).
 
 ## Pemutaran ayat {#ayah-playback}
 
@@ -23,6 +23,31 @@ await quran.playAyah(
 
 await quran.seekNextAyah(context: context, currentAyahUniqueNumber: 5);
 await quran.seekPreviousAyah(context: context, currentAyahUniqueNumber: 10);
+```
+
+### Bagaimana ayat-ayat surah diputar {#how-a-surahs-ayahs-are-played}
+
+Ketika `playSingleAyah` bernilai `false` dan surah belum diunduh sepenuhnya, `AyahPlaybackMode` menentukan apa yang terjadi:
+
+| Mode | Perilaku |
+|---|---|
+| `downloadFirst` (default) | Membuka pengelola unduhan ayat pada surah tersebut. Pemutaran akan dimulai secara otomatis setelah unduhan selesai, atau langsung dengan streaming menggunakan **Putar sekarang tanpa mengunduh**. |
+| `streamAndSave` | Dimulai seketika, melakukan streaming pada ayat yang belum ada dan menyimpan 5 ayat berikutnya di latar belakang agar surah tersedia secara offline. Penyimpanan menggunakan data seluler dimatikan kecuali jika diaktifkan. |
+| `streamOnly` | Dimulai seketika dengan streaming; tidak ada yang disimpan. |
+
+Pengguna memilih mode di bagian atas pengelola unduhan ayat, dan pilihan tersebut akan disimpan. Pada web, setiap mode akan melakukan streaming.
+
+```dart
+// Defaults for your app; users can still change them unless allowUserToChange is false.
+quran.configureAyahPlayback(
+  defaultMode: AyahPlaybackMode.streamAndSave,
+  defaultSaveOnMobileData: false,
+  allowUserToChange: true,
+);
+
+quran.setAyahPlaybackMode(AyahPlaybackMode.streamOnly); // e.g. from your settings screen
+quran.setSaveAyahsOnMobileData(true);
+await quran.showAyahDownloadManager(context);
 ```
 
 ## Pemutaran surah {#surah-playback}
@@ -40,9 +65,11 @@ await quran.startDownloadSurah(surahNumber: 2); // plays it instead if already d
 quran.cancelDownloadSurah();                    // deletes the partial files
 ```
 
+Agar unduhan tetap berjalan saat pengguna meninggalkan aplikasi, pasang layanan unduhan latar belakang: lihat [Custom downloader](../advanced/#custom-downloader-background-downloads).
+
 ## Melanjutkan {#resume}
 
-Posisi terakhir disimpan otomatis.
+Posisi terakhir disimpan secara otomatis.
 
 ```dart
 int surah        = quran.currentAndLastSurahNumber;
@@ -53,11 +80,11 @@ await quran.playLastPosition();
 
 ## Qari {#reciters}
 
-| Ayat demi ayat (12) | Surah lengkap (22) |
+| Ayat-per-ayat (12) | Surah lengkap (22) |
 | --- | --- |
 | Abdul Basit, Al-Minshawi, Al-Husary, Ahmed Al-Ajmi, Maher Al-Muaiqly, Saud Al-Shuraim, Abdullah Al-Juhany, Fares Abbad, Muhammad Ayyub, Maher Al-Muaiqly (Mujawwad), Yasser Al-Dosari (Mujawwad), Ali Jaber | Semua qari ayat, ditambah Saad Al-Ghamdi, Mustafa Al-Azzawi, Nasser Al-Qatami, Qader Al-Kurdi, Shirzad Taher, Abdulrahman Al-Ousi, Wadee Al-Yamani, Yasser Al-Dosari, Ahmed Al-Nufais (Mujawwad), Badr Al-Turki |
 
-Pengguna memilih qari dari pemutar audio. Untuk menggunakan daftar Anda sendiri, setel **sebelum** membuka layar Al-Qur'an apa pun:
+Pengguna memilih qari dari pemutar audio. Untuk menggunakan daftar Anda sendiri, atur **sebelum** membuka layar Al-Qur'an apa pun:
 
 ```dart
 ReadersConstants.customAyahReaders = [
@@ -73,7 +100,7 @@ ReadersConstants.customSurahReaders = [ /* … */ ];
 
 ## Ikon notifikasi {#notification-icon}
 
-Notifikasi pemutaran latar belakang (Android, iOS, macOS) menampilkan logo paket secara bawaan. Logo ini sudah disertakan, jadi berfungsi secara offline. Untuk menampilkan ikon Anda sendiri, berikan ke layar: `appIconPathForPlayAudioInBackground` pada `QuranLibraryScreen`, atau `appIconUrlForPlayAudioInBackground` pada `QuranPagesScreen` dan `SurahDisplayScreen`. Anda juga dapat menyetelnya dari kode:
+Notifikasi pemutaran latar belakang (Android, iOS, macOS) menampilkan logo paket secara default. Ikon ini dibundel, sehingga berfungsi secara offline. Untuk menampilkan ikon Anda sendiri, kirimkan ke layar: `appIconPathForPlayAudioInBackground` pada `QuranLibraryScreen`, atau `appIconUrlForPlayAudioInBackground` pada `QuranPagesScreen` dan `SurahDisplayScreen`. Anda juga dapat mengaturnya dari kode:
 
 ```dart
 await AudioCtrl.instance.updateAppIconUrl('assets/images/app_icon.png');
@@ -84,11 +111,11 @@ Nilai yang diterima:
 
 | Bentuk | Contoh |
 | --- | --- |
-| Aset apa pun yang dideklarasikan di `pubspec.yaml` Anda | `assets/images/app_icon.png`, `images/logo.png`, `packages/my_pkg/icon.png` |
+| Asset apa pun yang dideklarasikan di `pubspec.yaml` Anda | `assets/images/app_icon.png`, `images/logo.png`, `packages/my_pkg/icon.png` |
 | URL `http(s)` (memerlukan internet) | `https://example.com/icon.png` |
-| URI `file://` atau path file absolut | `/data/user/0/…/icon.png` |
+| URI `file://` atau jalur file absolut | `/data/user/0/…/icon.png` |
 
-Jika ikon tidak dapat dimuat, logo paket yang digunakan. Memanggil `updateAppIconUrl` lagi dengan nilai yang sama tidak melakukan apa-apa.
+Jika ikon tidak dapat dimuat, logo paket akan digunakan. Memanggil `updateAppIconUrl` lagi dengan nilai yang sama tidak akan melakukan apa pun.
 
 ## Gaya audio {#audio-styles}
 
@@ -99,7 +126,7 @@ Jika ikon tidak dapat dimuat, logo paket yang digunakan. Memanggil `updateAppIco
 ## Contoh lengkap {#complete-example}
 
 <details>
-<summary>Tampilkan</summary>
+<summary>Perluas</summary>
 
 ```dart
 class AudioControlExample extends StatelessWidget {

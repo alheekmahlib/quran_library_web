@@ -2,10 +2,10 @@
 title: "Troubleshooting"
 order: 21
 anchor: "troubleshooting"
-version: "5.2.0"
+version: "5.3.1"
 sourceHash: "e7a15a3eaabe"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 5.3.1 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 | Problem | Solution |
 | --- | --- |

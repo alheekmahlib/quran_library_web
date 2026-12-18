@@ -2,10 +2,10 @@
 title: "Navigation"
 order: 8
 anchor: "navigation"
-version: "5.2.0"
+version: "5.3.1"
 sourceHash: "459a7662a354"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 5.3.1 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 All navigation methods take **numbers starting at 1, not indexes**. If you call them while no Qur'an screen is open, the next Qur'an screen opens at that position.
 

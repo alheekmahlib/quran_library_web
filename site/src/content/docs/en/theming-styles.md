@@ -2,10 +2,10 @@
 title: "Theming & Styles"
 order: 18
 anchor: "theming--styles"
-version: "5.2.0"
+version: "5.3.1"
 sourceHash: "235bd132cbad"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 5.3.1 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 Every visual surface has its own style class. Each one offers `.defaults(isDark:, context:)`, which derives the style from your `Theme`, and `.copyWith(...)` for selective overrides:
 

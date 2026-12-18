@@ -1,6 +1,6 @@
 {
-  "version": "5.2.0",
-  "source": "https://pub.dev/packages/quran_library/versions/5.2.0",
+  "version": "5.3.1",
+  "source": "https://pub.dev/packages/quran_library/versions/5.3.1",
   "sections": [
     {
       "slug": "requirements",
@@ -218,6 +218,11 @@
       "page": "audio-playback"
     },
     {
+      "id": "how-a-surahs-ayahs-are-played",
+      "text": "How a surah's ayahs are played",
+      "page": "audio-playback"
+    },
+    {
       "id": "surah-playback",
       "text": "Surah playback",
       "page": "audio-playback"
@@ -290,6 +295,11 @@
     {
       "id": "custom-number-conversion",
       "text": "Custom number conversion",
+      "page": "advanced"
+    },
+    {
+      "id": "custom-downloader-background-downloads",
+      "text": "Custom downloader (background downloads)",
       "page": "advanced"
     },
     {

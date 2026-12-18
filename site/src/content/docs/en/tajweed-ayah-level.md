@@ -2,10 +2,10 @@
 title: "Tajweed (Ayah-Level)"
 order: 15
 anchor: "tajweed-ayah-level"
-version: "5.2.0"
+version: "5.3.1"
 sourceHash: "f4608a9aec0d"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 5.3.1 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 Tajweed rulings for each ayah appear as an optional tab in the tafsir bottom sheet. The data is downloaded on demand:
 

@@ -1,14 +1,14 @@
 ---
-title: "الخطوط وتنسيقات النص"
-order: 17
+title: "الخطوط وأنماط النصوص {#}"
+order: 18
 anchor: "fonts--text-styles"
-version: "5.2.0"
-sourceHash: "a9a5a501d6cd"
+version: "6.0.1"
+sourceHash: "a26467ca6b07"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-خطوط المصحف (QPC v4 مع التجويد) **مضمّنة في المكتبة**. لا شيء يحتاج إلى تنزيل، والمصحف يعمل دون اتصال فورًا.
+خطوط مصحف حفص (QPC v4 مع التجويد) **مدمجة مع المكتبة**. لا يلزم تحميل أي شيء، ويعمل المصحف دون اتصال بالإنترنت مباشرة. أما الروايات الأخرى فيتم تحميلها عند الطلب (راجع [Riwayat](../riwayat/)).
 
 ```dart
 final quran = QuranLibrary();
@@ -18,7 +18,7 @@ await quran.switchFontType(fontIndex: 0);
 quran.isFontsDownloaded;                     // fonts are ready to render
 ```
 
-الدالتان `getFontsDownloadMethod()` و`getDeleteFontsMethod()` **مهملتان** ولا تفعلان شيئًا. ونافذة الخطوط والويدجت ما زالا متاحين إن أردت عرض أداة اختيار الخط:
+الدالتان `getFontsDownloadMethod()` و `getDeleteFontsMethod()` **مهجورتان (deprecated)** ولا تقومان بأي إجراء. لا تزال نافذة الخطوط والـ widget متاحين إذا كنت ترغب في إظهار منتقي الخطوط:
 
 ```dart
 Widget dialog = quran.getFontsDownloadDialog(
@@ -28,7 +28,7 @@ Widget dialog = quran.getFontsDownloadDialog(
 Widget picker = quran.getFontsDownloadWidget(context, languageCode: 'ar');
 ```
 
-تنسيقات نص جاهزة تستخدم الخطوط المضمّنة:
+أنماط نصوص جاهزة تستخدم الخطوط المدمجة:
 
 ```dart
 QuranLibrary().hafsStyle;   // Uthmanic Hafs: renders all Qur'anic marks correctly

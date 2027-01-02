@@ -1,11 +1,11 @@
 ---
 title: "Search"
-order: 10
+order: 11
 anchor: "search"
-version: "5.2.0"
+version: "6.0.3"
 sourceHash: "2d97711dff4b"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 6.0.3 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 ```dart
 List<AyahModel>  ayahs  = QuranLibrary().search('الرحمن');   // by ayah text or page number

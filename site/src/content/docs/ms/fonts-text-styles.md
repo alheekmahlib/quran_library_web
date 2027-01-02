@@ -1,14 +1,14 @@
 ---
-title: "Fon & Gaya Teks"
-order: 17
+title: "Fon & Gaya Teks {#}"
+order: 18
 anchor: "fonts--text-styles"
-version: "5.2.0"
-sourceHash: "a9a5a501d6cd"
+version: "6.0.0"
+sourceHash: "a26467ca6b07"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-Fon Mushaf (QPC v4 dengan tajwid) **disertakan bersama pakej**. Tiada apa-apa yang perlu dimuat turun, dan Mushaf terus berfungsi di luar talian.
+Fon Hafs Mushaf (QPC v4 dengan tajwid) adalah **disertakan bersama pakej**. Tiada apa yang perlu dimuat turun, dan Mushaf boleh berfungsi secara luar talian dengan serta-merta. Riwayat lain akan dimuat turun mengikut keperluan (rujuk [Riwayat](../riwayat/)).
 
 ```dart
 final quran = QuranLibrary();
@@ -18,7 +18,7 @@ await quran.switchFontType(fontIndex: 0);
 quran.isFontsDownloaded;                     // fonts are ready to render
 ```
 
-`getFontsDownloadMethod()` dan `getDeleteFontsMethod()` sudah **lapuk** dan tidak melakukan apa-apa. Dialog dan widget fon masih tersedia jika anda mahu memaparkan pemilih fon:
+`getFontsDownloadMethod()` dan `getDeleteFontsMethod()` adalah **deprecated** dan tidak melakukan apa-apa. Dialog dan widget fon masih tersedia jika anda ingin memaparkan pemilih fon:
 
 ```dart
 Widget dialog = quran.getFontsDownloadDialog(
@@ -28,7 +28,7 @@ Widget dialog = quran.getFontsDownloadDialog(
 Widget picker = quran.getFontsDownloadWidget(context, languageCode: 'ar');
 ```
 
-Gaya teks sedia guna yang menggunakan fon yang disertakan:
+Gaya teks sedia ada yang menggunakan fon yang disertakan:
 
 ```dart
 QuranLibrary().hafsStyle;   // Uthmanic Hafs: renders all Qur'anic marks correctly

@@ -2,10 +2,10 @@
 title: "Requirements"
 order: 1
 anchor: "requirements"
-version: "5.2.0"
+version: "6.0.3"
 sourceHash: "462cd8c7df9b"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 6.0.3 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 | | Minimum |
 | --- | --- |

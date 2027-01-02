@@ -1,11 +1,11 @@
 ---
 title: "License"
-order: 23
+order: 24
 anchor: "license"
-version: "5.2.0"
+version: "6.0.3"
 sourceHash: "d32e049b7748"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 6.0.3 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 The code is licensed under MIT. The QCF fonts are provided through the Quranic Universal Library (QUL). If you distribute an application that includes or bundles these assets, make sure you comply with the QUL terms and any upstream KFGQPC terms.
 

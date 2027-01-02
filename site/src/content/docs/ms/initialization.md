@@ -1,9 +1,9 @@
 ---
-title: "Permulaan"
+title: "Permulaan {#}"
 order: 4
 anchor: "initialization"
-version: "5.2.0"
-sourceHash: "3766d0380659"
+version: "6.0.1"
+sourceHash: "0181c00d4bbe"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
@@ -25,12 +25,13 @@ Future<void> main() async {
 
 `init` menerima parameter pilihan berikut:
 
-| Parameter | Jenis | Keterangan |
+| Parameter | Jenis | Penerangan |
 | --- | --- | --- |
-| `userBookmarks` | `Map<int, List<BookmarkModel>>?` | Penanda buku awal, dikumpulkan mengikut kod warna (lihat [Penanda Buku](../bookmarks/)). |
+| `userBookmarks` | `Map<int, List<BookmarkModel>>?` | Penanda buku awal, dikumpulkan mengikut kod warna (lihat [Penanda buku](../bookmarks/)). |
 | `overwriteBookmarks` | `bool` (lalai `false`) | Jika `true`, menggantikan penanda buku yang disimpan dengan `userBookmarks`. |
 | `numberConverter` | `NumberConverterCallback?` | Fungsi tersuai yang menukar digit untuk paparan (lihat [Penukaran nombor tersuai](../advanced/#custom-number-conversion)). |
+| `appIconPathForPlayAudioInBackground` | `String?` | Ikon aplikasi anda untuk pemberitahuan media dan skrin kunci (lihat [Ikon pemberitahuan](../audio-playback/#notification-icon)). |
 
-`init` bersifat idempoten. Memanggilnya sekali lagi tidak memberi kesan.
+`init` adalah idempotent. Memanggilnya semula tidak memberi sebarang kesan.
 
 ---

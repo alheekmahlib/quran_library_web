@@ -1,11 +1,11 @@
 ---
 title: "Tafsir & Translation"
-order: 12
+order: 13
 anchor: "tafsir--translation"
-version: "5.2.0"
+version: "6.0.3"
 sourceHash: "2ca43be31e5e"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 6.0.3 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 Tafsir is built into the ayah menu and the tafsir display modes. You can also use it from code:
 

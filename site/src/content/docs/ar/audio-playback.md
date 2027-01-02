@@ -1,16 +1,16 @@
 ---
 title: "تشغيل الصوت"
-order: 16
+order: 17
 anchor: "audio-playback"
-version: "5.2.0"
-sourceHash: "db94006fab25"
+version: "6.0.0"
+sourceHash: "5e4ea5ea8034"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-يعمل التشغيل في الخلفية مع أدوات التحكم في الوسائط من النظام (انظر [إعداد المنصات](../platform-setup/)).
+يعمل التشغيل في الخلفية مع عناصر تحكم الوسائط الخاصة بالنظام (راجع [إعداد المنصة](../platform-setup/)).
 
-## تشغيل الآيات {#ayah-playback}
+## تشغيل الآية {#ayah-playback}
 
 ```dart
 final quran = QuranLibrary();
@@ -25,7 +25,32 @@ await quran.seekNextAyah(context: context, currentAyahUniqueNumber: 5);
 await quran.seekPreviousAyah(context: context, currentAyahUniqueNumber: 10);
 ```
 
-## تشغيل السور {#surah-playback}
+### كيف يتم تشغيل آيات السورة {#how-a-surahs-ayahs-are-played}
+
+عندما تكون قيمة `playSingleAyah` هي `false` ولم يتم تحميل السورة بالكامل، يحدد `AyahPlaybackMode` ما سيحدث:
+
+| النمط | السلوك |
+|---|---|
+| `downloadFirst` (الافتراضي) | يفتح مدير تحميل الآيات الخاص بالسورة. يبدأ التشغيل تلقائياً عند انتهاء التحميل، أو فوراً عبر البث باستخدام **التشغيل الآن بدون تحميل**. |
+| `streamAndSave` | يبدأ فوراً عبر بث الآيات المفقودة وحفظ الـ 5 آيات التالية في الخلفية لتصبح السورة متاحة دون اتصال بالإنترنت. يتم إيقاف الحفظ عبر بيانات الهاتف ما لم يتم تفعيله. |
+| `streamOnly` | يبدأ فوراً عبر البث؛ ولا يتم حفظ أي شيء. |
+
+يختار المستخدمون النمط من أعلى مدير تحميل الآيات، ويتم حفظ الاختيار. في الويب، يقوم كل نمط بالبث.
+
+```dart
+// Defaults for your app; users can still change them unless allowUserToChange is false.
+quran.configureAyahPlayback(
+  defaultMode: AyahPlaybackMode.streamAndSave,
+  defaultSaveOnMobileData: false,
+  allowUserToChange: true,
+);
+
+quran.setAyahPlaybackMode(AyahPlaybackMode.streamOnly); // e.g. from your settings screen
+quran.setSaveAyahsOnMobileData(true);
+await quran.showAyahDownloadManager(context);
+```
+
+## تشغيل السورة {#surah-playback}
 
 ```dart
 await quran.playSurah(context: context, surahNumber: 18);
@@ -33,16 +58,18 @@ await quran.seekToNextSurah();      // after An-Nas, wraps around to Al-Fatihah
 await quran.seekToPreviousSurah();  // before Al-Fatihah, wraps around to An-Nas
 ```
 
-## التنزيل للاستماع دون اتصال {#offline-downloads}
+## التحميلات دون اتصال بالإنترنت {#offline-downloads}
 
 ```dart
 await quran.startDownloadSurah(surahNumber: 2); // plays it instead if already downloaded
 quran.cancelDownloadSurah();                    // deletes the partial files
 ```
 
+للحفاظ على استمرار التحميلات عند مغادرة المستخدم للتطبيق، قم بتوصيل خدمة تحميل في الخلفية: راجع [المُحمل المخصص](../advanced/#custom-downloader-background-downloads).
+
 ## الاستئناف {#resume}
 
-يُحفظ آخر موضع تلقائيًا.
+يتم حفظ آخر موضع تلقائياً.
 
 ```dart
 int surah        = quran.currentAndLastSurahNumber;
@@ -51,13 +78,32 @@ Duration asTime  = quran.formatLastPositionToDuration;
 await quran.playLastPosition();
 ```
 
-## القرّاء {#reciters}
+## القراء {#reciters}
 
-| آيةً آية (12) | السورة كاملة (22) |
+تتبع قائمة القراء الرواية المعروضة.
+
+### حفص {#hafs}
+
+| آية بآية (12) | سورة كاملة (22) |
 | --- | --- |
-| عبد الباسط، المنشاوي، الحصري، أحمد العجمي، ماهر المعيقلي، سعود الشريم، عبد الله الجهني، فارس عباد، محمد أيوب، ماهر المعيقلي (مجوَّد)، ياسر الدوسري (مجوَّد)، علي جابر | قرّاء الآيات كلهم، ومعهم سعد الغامدي، مصطفى العزاوي، ناصر القطامي، قادر الكردي، شيرزاد طاهر، عبد الرحمن العوسي، وديع اليمني، ياسر الدوسري، أحمد النفيس (مجوَّد)، بدر التركي |
+| عبد الباسط، المنشاوي، الحصري، أحمد العجمي، ماهر المعيقلي، سعود الشريم، عبد الله الجهني، فارس عباد، محمد أيوب، ماهر المعيقلي (مجود)، ياسر الدوسري (مجود)، علي جابر | جميع قراء الآيات، بالإضافة إلى سعد الغامدي، مصطفى العزاوي، ناصر القطامي، قادر الكردي، شيرزاد طاهر، عبد الرحمن الأوسي، وديع اليمني، ياسر الدوسري، أحمد النفيس (مجود)، بدر التركي |
 
-يختار المستخدمون القارئ من مشغّل الصوت. ولاستخدام قائمتك الخاصة، اضبطها **قبل** فتح أي شاشة قرآن:
+### الروايات الأخرى {#other-riwayat}
+
+| الرواية | القراء (آية بآية وسورة كاملة) |
+| --- | --- |
+| **ورش** | عبد الباسط، القارئ ياسين، هشام لحراز ¹، لايون الكوشي، إبراهيم الدوسري، والحصري (سورة كاملة فقط) |
+| **قالون** | الحصري، الدكالي محمد العليم، الحذيفي، أحمد الترابلسي، إبراهيم خضيدان |
+| **شعبة** | الحذيفي، أحمد دبان، مفتاح السلطاني ² |
+| **الدوري** | الحصري، أحمد دبان، الفاتح محمد الزبير، مفتاح السلطاني |
+
+¹ لا يوجد تسجيل للسورة 33. ² السور من 1 إلى 77 فقط. تسرد `ReaderInfo.missingSurahs` السور المفقودة؛ ويقوم المشغل بتعتيمها وتخطيها.
+
+باستثناء عبد الباسط، يتم قص آيات هؤلاء القراء من ملفات السور، لذا يتم تحميل كل آية قبل تشغيلها.
+
+### القراء المخصصون {#custom-reciters}
+
+يختار المستخدمون القارئ من مشغل الصوت. لاستخدام قائمتك الخاصة لرواية حفص، قم بتعيينها **قبل** فتح أي شاشة للقرآن:
 
 ```dart
 ReadersConstants.customAyahReaders = [
@@ -71,9 +117,29 @@ ReadersConstants.customAyahReaders = [
 ReadersConstants.customSurahReaders = [ /* … */ ];
 ```
 
-## أيقونة الإشعار {#notification-icon}
+بالنسبة للروايات الأخرى، قم بتغيير القوائم في `ReadersConstants.riwayahAyahReaders` و `riwayahSurahReaders`. يمثل الـ `index` لكل قارئ موقعه في قائمته:
 
-إشعار التشغيل في الخلفية (Android وiOS وmacOS) يعرض شعار المكتبة افتراضيًا. وهو مضمَّن، فيعمل دون اتصال. لعرض أيقونتك، مرّرها إلى الشاشة: `appIconPathForPlayAudioInBackground` في `QuranLibraryScreen`، أو `appIconUrlForPlayAudioInBackground` في `QuranPagesScreen` و`SurahDisplayScreen`. ويمكنك أيضًا ضبطها من الكود:
+```dart
+final warsh = ReadersConstants.riwayahSurahReaders[QuranRecitation.warsh]!;
+warsh.add(ReaderInfo(
+  index: warsh.length,
+  name: 'My Reciter',
+  readerNamePath: 'reciter_folder/', // 001.mp3 … 114.mp3
+  url: 'https://example.com/quran/',
+));
+```
+
+## أيقونة الإشعارات {#notification-icon}
+
+يظهر إشعار التشغيل في الخلفية (Android, iOS, macOS) شعار المكتبة بشكل افتراضي. وهو مدمج، لذا يعمل دون اتصال بالإنترنت. لإظهار أيقونتك الخاصة، قم بتمريرها إلى `init` ليتم استخدامها بغض النظر عن الشاشة التي تبدأ الصوت:
+
+```dart
+await QuranLibrary.init(
+  appIconPathForPlayAudioInBackground: 'assets/images/app_icon.png',
+);
+```
+
+تقبل الشاشات ذلك أيضاً: `appIconPathForPlayAudioInBackground` في `QuranLibraryScreen` ، أو `appIconUrlForPlayAudioInBackground` في `QuranPagesScreen` و `SurahDisplayScreen`. يتم تطبيق ذلك فقط بعد فتح تلك الشاشة، لذا فإن الصوت الذي يبدأ من `SurahAudioScreen` أو مشغلك الخاص قبل ذلك سيظهر شعار المكتبة. يمكنك أيضاً ضبطه من الكود:
 
 ```dart
 await AudioCtrl.instance.updateAppIconUrl('assets/images/app_icon.png');
@@ -84,22 +150,22 @@ await AudioCtrl.instance.resetAppIconToDefault();
 
 | الصيغة | مثال |
 | --- | --- |
-| أي ملف أصول مُعلَن في `pubspec.yaml` | `assets/images/app_icon.png`، `images/logo.png`، `packages/my_pkg/icon.png` |
-| رابط `http(s)` (يحتاج إلى اتصال) | `https://example.com/icon.png` |
-| رابط `file://` أو مسار ملف مطلق | `/data/user/0/…/icon.png` |
+| أي asset مُعلن في `pubspec.yaml` الخاص بك | `assets/images/app_icon.png`, `images/logo.png`, `packages/my_pkg/icon.png` |
+| رابط `http(s)` URL (يتطلب إنترنت) | `https://example.com/icon.png` |
+| معرف `file://` URI أو مسار ملف مطلق | `/data/user/0/…/icon.png` |
 
-إن تعذّر تحميل الأيقونة استُخدم شعار المكتبة. واستدعاء `updateAppIconUrl` مرة أخرى بالقيمة نفسها لا يفعل شيئًا.
+إذا تعذر تحميل الأيقونة، يتم استخدام شعار المكتبة. استدعاء `updateAppIconUrl` مرة أخرى بنفس القيمة لن يؤدي إلى أي تغيير.
 
-## تنسيقات الصوت {#audio-styles}
+## أنماط الصوت {#audio-styles}
 
-- `ayahStyle: AyahAudioStyle.defaults(...)`: شريط مشغّل الآيات ونافذة اختيار القارئ.
-- `surahStyle: SurahAudioStyle.defaults(...)`: مشغّل السور.
-- `ayahDownloadManagerStyle: AyahDownloadManagerStyle.defaults(...)`: لوحة إدارة تنزيل الآيات.
+- `ayahStyle: AyahAudioStyle.defaults(...)`: شريط مشغل الآية وحوار القارئ.
+- `surahStyle: SurahAudioStyle.defaults(...)`: مشغل السورة.
+- `ayahDownloadManagerStyle: AyahDownloadManagerStyle.defaults(...)`: ورقة مدير تحميل الآيات.
 
 ## مثال كامل {#complete-example}
 
 <details>
-<summary>عرض</summary>
+<summary>توسيع</summary>
 
 ```dart
 class AudioControlExample extends StatelessWidget {

@@ -1,14 +1,14 @@
 ---
-title: "فۆنتەکان و ستایلەکانی دەق"
-order: 17
+title: "فۆنتەکان و ستایلەکانی دەق {#}"
+order: 18
 anchor: "fonts--text-styles"
-version: "5.2.0"
-sourceHash: "a9a5a501d6cd"
+version: "6.0.0"
+sourceHash: "a26467ca6b07"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-فۆنتەکانی موسحەف (QPC v4 لەگەڵ تەجوید) **لەناو پاکێجدان**. هیچ شتێک پێویستی بە داگرتن نییە، و موسحەف یەکسەر بێ ئینتەرنێت کار دەکات.
+فۆنتەکانی Hafs Mushaf (QPC v4 لەگەڵ تەجوید) **لەگەڵ پاکێجەکەدا پێکەوە بەستراونەتەوە**. پێویست بە هیچ دابەزاندنێک نییە، و موسحەفەکە ڕاستەوخۆ بەبێ ئینتەرنێت کار دەکات. ڕیواەتەکانی تر بەپێی پێویست دابەزێنرێن (سەیری [Riwayat](../riwayat/) بکە).
 
 ```dart
 final quran = QuranLibrary();
@@ -18,7 +18,7 @@ await quran.switchFontType(fontIndex: 0);
 quran.isFontsDownloaded;                     // fonts are ready to render
 ```
 
-`getFontsDownloadMethod()` و `getDeleteFontsMethod()` **بەکارنەماون** و هیچ ناکەن. ئەگەر دەتەوێت هەڵبژێری فۆنت پیشان بدەیت، پەنجەرە و ویجێتی فۆنت هێشتا بەردەستن:
+`getFontsDownloadMethod()` و `getDeleteFontsMethod()` **deprecated** کراونەتەوە و هیچ کارێکیان نییە. دیالۆگ و ویجێتەکانی فۆنت هێشتا بەردەستن ئەگەر بتەوێت هەڵبژاردنی فۆنت پیشان بدەیت:
 
 ```dart
 Widget dialog = quran.getFontsDownloadDialog(
@@ -28,7 +28,7 @@ Widget dialog = quran.getFontsDownloadDialog(
 Widget picker = quran.getFontsDownloadWidget(context, languageCode: 'ar');
 ```
 
-ستایلی دەقی ئامادە کە فۆنتەکانی ناو پاکێج بەکاردەهێنن:
+ستایلەکانی دەقی ئامادەکراو کە فۆنتە بەستراوەکانی بەکاردێنن:
 
 ```dart
 QuranLibrary().hafsStyle;   // Uthmanic Hafs: renders all Qur'anic marks correctly

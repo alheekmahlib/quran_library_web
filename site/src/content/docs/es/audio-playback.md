@@ -1,16 +1,16 @@
 ---
-title: "Reproducción de audio"
-order: 16
+title: "Reproducción de Audio"
+order: 17
 anchor: "audio-playback"
-version: "5.2.0"
-sourceHash: "db94006fab25"
+version: "6.0.0"
+sourceHash: "5e4ea5ea8034"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-La reproducción funciona en segundo plano con los controles multimedia del sistema (consulta [Configuración por plataforma](../platform-setup/)).
+La reproducción se ejecuta en segundo plano con los controles de medios del sistema (ver [Configuración de la Plataforma](../platform-setup/)).
 
-## Reproducción de aleyas {#ayah-playback}
+## Reproducción de aleya {#ayah-playback}
 
 ```dart
 final quran = QuranLibrary();
@@ -25,7 +25,32 @@ await quran.seekNextAyah(context: context, currentAyahUniqueNumber: 5);
 await quran.seekPreviousAyah(context: context, currentAyahUniqueNumber: 10);
 ```
 
-## Reproducción de suras {#surah-playback}
+### Cómo se reproducen las aleyas de una sura {#how-a-surahs-ayahs-are-played}
+
+Cuando `playSingleAyah` es `false` y la sura no se ha descargado por completo, `AyahPlaybackMode` decide qué sucede:
+
+| Modo | Comportamiento |
+|---|---|
+| `downloadFirst` (por defecto) | Abre el gestor de descargas de aleyas de la sura. La reproducción comienza automáticamente cuando termina la descarga, o de inmediato mediante streaming con **Reproducir ahora sin descargar**. |
+| `streamAndSave` | Comienza de inmediato, transmitiendo las aleyas faltantes y guardando las siguientes 5 en segundo plano para que la sura esté disponible sin conexión. El guardado con datos móviles está desactivado a menos que se habilite. |
+| `streamOnly` | Comienza de inmediato mediante streaming; no se guarda nada. |
+
+Los usuarios eligen el modo en la parte superior del gestor de descargas de aleyas, y la elección se guarda. En la web, todos los modos funcionan mediante streaming.
+
+```dart
+// Defaults for your app; users can still change them unless allowUserToChange is false.
+quran.configureAyahPlayback(
+  defaultMode: AyahPlaybackMode.streamAndSave,
+  defaultSaveOnMobileData: false,
+  allowUserToChange: true,
+);
+
+quran.setAyahPlaybackMode(AyahPlaybackMode.streamOnly); // e.g. from your settings screen
+quran.setSaveAyahsOnMobileData(true);
+await quran.showAyahDownloadManager(context);
+```
+
+## Reproducción de sura {#surah-playback}
 
 ```dart
 await quran.playSurah(context: context, surahNumber: 18);
@@ -40,6 +65,8 @@ await quran.startDownloadSurah(surahNumber: 2); // plays it instead if already d
 quran.cancelDownloadSurah();                    // deletes the partial files
 ```
 
+Para mantener las descargas activas cuando el usuario sale de la aplicación, conecta un servicio de descarga en segundo plano: consulta [Descargador personalizado](../advanced/#custom-downloader-background-downloads).
+
 ## Reanudar {#resume}
 
 La última posición se guarda automáticamente.
@@ -53,11 +80,30 @@ await quran.playLastPosition();
 
 ## Recitadores {#reciters}
 
+La lista de recitadores sigue la riwayah que se esté mostrando.
+
+### Hafs {#hafs}
+
 | Aleya por aleya (12) | Sura completa (22) |
 | --- | --- |
 | Abdul Basit, Al-Minshawi, Al-Husary, Ahmed Al-Ajmi, Maher Al-Muaiqly, Saud Al-Shuraim, Abdullah Al-Juhany, Fares Abbad, Muhammad Ayyub, Maher Al-Muaiqly (Mujawwad), Yasser Al-Dosari (Mujawwad), Ali Jaber | Todos los recitadores de aleyas, más Saad Al-Ghamdi, Mustafa Al-Azzawi, Nasser Al-Qatami, Qader Al-Kurdi, Shirzad Taher, Abdulrahman Al-Ousi, Wadee Al-Yamani, Yasser Al-Dosari, Ahmed Al-Nufais (Mujawwad), Badr Al-Turki |
 
-Los usuarios eligen un recitador desde el reproductor de audio. Para usar tu propia lista, configúrala **antes** de abrir cualquier pantalla del Corán:
+### Otras riwayat {#other-riwayat}
+
+| Riwayah | Recitadores (aleya por aleya y sura completa) |
+| --- | --- |
+| **Warsh** | Abdul Basit, Al-Qari' Yassen, Hicham Lharraz ¹, Laayoun El Kouchi, Ibrahim Al-Dosari, y Al-Husary (solo sura completa) |
+| **Qālūn** | Al-Husary, Al-Dokali Mohammad Al-Alim, Al-Hudhaifi, Ahmad Al-Tarabulsi, Ibrahim Kshidan |
+| **Shuʿbah** | Al-Hudhaifi, Ahmad Deban, Muftah Al-Sultani ² |
+| **Al-Dūrī** | Al-Husary, Ahmad Deban, Al-Fateh Mohammad Al-Zubair, Muftah Al-Sultani |
+
+¹ Sin grabación de la sura 33. ² Solo suras de la 1 a la 77. `ReaderInfo.missingSurahs` enumera las que faltan; el reproductor las atenúa y las salta.
+
+Excepto por Abdul Basit, las aleyas de estos recitadores se extraen de los archivos de la sura, por lo que cada aleya se descarga antes de reproducirse.
+
+### Recitadores personalizados {#custom-reciters}
+
+Los usuarios eligen un recitador desde el reproductor de audio. Para usar tu propia lista para Hafs, configúrala **antes** de abrir cualquier pantalla del Corán:
 
 ```dart
 ReadersConstants.customAyahReaders = [
@@ -71,9 +117,29 @@ ReadersConstants.customAyahReaders = [
 ReadersConstants.customSurahReaders = [ /* … */ ];
 ```
 
+Para las otras riwayat, cambia las listas en `ReadersConstants.riwayahAyahReaders` y `riwayahSurahReaders`. El `index` de cada recitador es su posición en su lista:
+
+```dart
+final warsh = ReadersConstants.riwayahSurahReaders[QuranRecitation.warsh]!;
+warsh.add(ReaderInfo(
+  index: warsh.length,
+  name: 'My Reciter',
+  readerNamePath: 'reciter_folder/', // 001.mp3 … 114.mp3
+  url: 'https://example.com/quran/',
+));
+```
+
 ## Icono de notificación {#notification-icon}
 
-La notificación de reproducción en segundo plano (Android, iOS, macOS) muestra por defecto el logo del paquete. Está incluido, así que funciona sin conexión. Para mostrar tu propio icono, pásalo a la pantalla: `appIconPathForPlayAudioInBackground` en `QuranLibraryScreen`, o `appIconUrlForPlayAudioInBackground` en `QuranPagesScreen` y `SurahDisplayScreen`. También puedes configurarlo desde el código:
+La notificación de reproducción en segundo plano (Android, iOS, macOS) muestra el logo del paquete por defecto. Está incluido en el paquete, por lo que funciona sin conexión. Para mostrar tu propio icono, pásalo a `init`, para que se utilice independientemente de qué pantalla inicie el audio:
+
+```dart
+await QuranLibrary.init(
+  appIconPathForPlayAudioInBackground: 'assets/images/app_icon.png',
+);
+```
+
+Las pantallas también lo aceptan: `appIconPathForPlayAudioInBackground` en `QuranLibraryScreen`, o `appIconUrlForPlayAudioInBackground` en `QuranPagesScreen` y `SurahDisplayScreen`. Esto se aplica solo después de que esa pantalla haya sido abierta, por lo que el audio iniciado desde `SurahAudioScreen` o tu propio reproductor antes de eso mostrará el logo del paquete. También puedes configurarlo desde el código:
 
 ```dart
 await AudioCtrl.instance.updateAppIconUrl('assets/images/app_icon.png');
@@ -82,24 +148,24 @@ await AudioCtrl.instance.resetAppIconToDefault();
 
 Valores aceptados:
 
-| Forma | Ejemplo |
+| Formato | Ejemplo |
 | --- | --- |
 | Cualquier asset declarado en tu `pubspec.yaml` | `assets/images/app_icon.png`, `images/logo.png`, `packages/my_pkg/icon.png` |
-| URL `http(s)` (necesita internet) | `https://example.com/icon.png` |
-| URI `file://` o ruta absoluta de archivo | `/data/user/0/…/icon.png` |
+| URL `http(s)` (requiere internet) | `https://example.com/icon.png` |
+| URI `file://` o ruta de archivo absoluta | `/data/user/0/…/icon.png` |
 
-Si el icono no se puede cargar, se usa el logo del paquete. Llamar de nuevo a `updateAppIconUrl` con el mismo valor no hace nada.
+Si el icono no se puede cargar, se utiliza el logo del paquete. Llamar a `updateAppIconUrl` nuevamente con el mismo valor no hace nada.
 
 ## Estilos de audio {#audio-styles}
 
-- `ayahStyle: AyahAudioStyle.defaults(...)`: la barra del reproductor de aleyas y el diálogo de recitadores.
-- `surahStyle: SurahAudioStyle.defaults(...)`: el reproductor de suras.
+- `ayahStyle: AyahAudioStyle.defaults(...)`: la barra del reproductor de aleyas y el diálogo del recitador.
+- `surahStyle: SurahAudioStyle.defaults(...)`: el reproductor de sura.
 - `ayahDownloadManagerStyle: AyahDownloadManagerStyle.defaults(...)`: la hoja del gestor de descargas de aleyas.
 
 ## Ejemplo completo {#complete-example}
 
 <details>
-<summary>Mostrar</summary>
+<summary>Expandir</summary>
 
 ```dart
 class AudioControlExample extends StatelessWidget {

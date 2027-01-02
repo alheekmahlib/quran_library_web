@@ -2,10 +2,10 @@
 title: "Display Modes"
 order: 6
 anchor: "display-modes"
-version: "5.2.0"
+version: "6.0.3"
 sourceHash: "87fe0baf1585"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 6.0.3 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 `QuranLibraryScreen` supports five display modes. Users switch between them from the display-mode bar, and the last choice is saved.
 

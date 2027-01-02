@@ -1,6 +1,6 @@
 {
-  "version": "5.2.0",
-  "source": "https://pub.dev/packages/quran_library/versions/5.2.0",
+  "version": "6.0.3",
+  "source": "https://pub.dev/packages/quran_library/versions/6.0.3",
   "sections": [
     {
       "slug": "requirements",
@@ -39,106 +39,112 @@
       "order": 6
     },
     {
+      "slug": "riwayat",
+      "title": "Riwayat",
+      "anchor": "riwayat",
+      "order": 7
+    },
+    {
       "slug": "auto-scroll",
       "title": "Auto-Scroll",
       "anchor": "auto-scroll",
-      "order": 7
+      "order": 8
     },
     {
       "slug": "navigation",
       "title": "Navigation",
       "anchor": "navigation",
-      "order": 8
+      "order": 9
     },
     {
       "slug": "quran-data",
       "title": "Qur'an Data",
       "anchor": "quran-data",
-      "order": 9
+      "order": 10
     },
     {
       "slug": "search",
       "title": "Search",
       "anchor": "search",
-      "order": 10
+      "order": 11
     },
     {
       "slug": "bookmarks",
       "title": "Bookmarks",
       "anchor": "bookmarks",
-      "order": 11
+      "order": 12
     },
     {
       "slug": "tafsir-translation",
       "title": "Tafsir & Translation",
       "anchor": "tafsir--translation",
-      "order": 12
+      "order": 13
     },
     {
       "slug": "word-info",
       "title": "Word Info",
       "anchor": "word-info",
-      "order": 13
+      "order": 14
     },
     {
       "slug": "word-audio-word-by-word",
       "title": "Word Audio (Word-by-Word)",
       "anchor": "word-audio-word-by-word",
-      "order": 14
+      "order": 15
     },
     {
       "slug": "tajweed-ayah-level",
       "title": "Tajweed (Ayah-Level)",
       "anchor": "tajweed-ayah-level",
-      "order": 15
+      "order": 16
     },
     {
       "slug": "audio-playback",
       "title": "Audio Playback",
       "anchor": "audio-playback",
-      "order": 16
+      "order": 17
     },
     {
       "slug": "fonts-text-styles",
       "title": "Fonts & Text Styles",
       "anchor": "fonts--text-styles",
-      "order": 17
+      "order": 18
     },
     {
       "slug": "theming-styles",
       "title": "Theming & Styles",
       "anchor": "theming--styles",
-      "order": 18
+      "order": 19
     },
     {
       "slug": "ai-recitation-checking-tasmee",
       "title": "AI Recitation Checking (Tasmee)",
       "anchor": "ai-recitation-checking-tasmee",
-      "order": 19
+      "order": 20
     },
     {
       "slug": "advanced",
       "title": "Advanced",
       "anchor": "advanced",
-      "order": 20
+      "order": 21
     },
     {
       "slug": "troubleshooting",
       "title": "Troubleshooting",
       "anchor": "troubleshooting",
-      "order": 21
+      "order": 22
     },
     {
       "slug": "sources",
       "title": "Sources",
       "anchor": "sources",
-      "order": 22
+      "order": 23
     },
     {
       "slug": "license",
       "title": "License",
       "anchor": "license",
-      "order": 23
+      "order": 24
     }
   ],
   "headings": [
@@ -218,6 +224,11 @@
       "page": "audio-playback"
     },
     {
+      "id": "how-a-surahs-ayahs-are-played",
+      "text": "How a surah's ayahs are played",
+      "page": "audio-playback"
+    },
+    {
       "id": "surah-playback",
       "text": "Surah playback",
       "page": "audio-playback"
@@ -235,6 +246,21 @@
     {
       "id": "reciters",
       "text": "Reciters",
+      "page": "audio-playback"
+    },
+    {
+      "id": "hafs",
+      "text": "Hafs",
+      "page": "audio-playback"
+    },
+    {
+      "id": "other-riwayat",
+      "text": "Other riwayat",
+      "page": "audio-playback"
+    },
+    {
+      "id": "custom-reciters",
+      "text": "Custom reciters",
       "page": "audio-playback"
     },
     {
@@ -290,6 +316,11 @@
     {
       "id": "custom-number-conversion",
       "text": "Custom number conversion",
+      "page": "advanced"
+    },
+    {
+      "id": "custom-downloader-background-downloads",
+      "text": "Custom downloader (background downloads)",
       "page": "advanced"
     },
     {

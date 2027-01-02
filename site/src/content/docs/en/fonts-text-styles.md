@@ -1,13 +1,13 @@
 ---
 title: "Fonts & Text Styles"
-order: 17
+order: 18
 anchor: "fonts--text-styles"
-version: "5.2.0"
-sourceHash: "a9a5a501d6cd"
+version: "6.0.3"
+sourceHash: "a26467ca6b07"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 6.0.3 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
-The Mushaf fonts (QPC v4 with Tajweed) are **bundled with the package**. Nothing needs to be downloaded, and the Mushaf works offline right away.
+The Hafs Mushaf fonts (QPC v4 with Tajweed) are **bundled with the package**. Nothing needs to be downloaded, and the Mushaf works offline right away. The other riwayat are downloaded on demand (see [Riwayat](../riwayat/)).
 
 ```dart
 final quran = QuranLibrary();

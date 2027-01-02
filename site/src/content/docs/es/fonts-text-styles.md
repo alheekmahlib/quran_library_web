@@ -1,14 +1,14 @@
 ---
-title: "Fuentes y estilos de texto"
-order: 17
+title: "Fuentes y estilos de texto {#}"
+order: 18
 anchor: "fonts--text-styles"
-version: "5.2.0"
-sourceHash: "a9a5a501d6cd"
+version: "6.0.1"
+sourceHash: "a26467ca6b07"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-Las fuentes del Mushaf (QPC v4 con tajwid) **vienen incluidas en el paquete**. No hay nada que descargar, y el Mushaf funciona sin conexión desde el principio.
+Las fuentes del Mushaf Hafs (QPC v4 con tajwid) están **incluidas en el paquete**. No es necesario descargar nada y el Mushaf funciona sin conexión de inmediato. Las otras riwayat se descargan bajo demanda (ver [Riwayat](../riwayat/)).
 
 ```dart
 final quran = QuranLibrary();
@@ -18,7 +18,7 @@ await quran.switchFontType(fontIndex: 0);
 quran.isFontsDownloaded;                     // fonts are ready to render
 ```
 
-`getFontsDownloadMethod()` y `getDeleteFontsMethod()` están **obsoletos** y no hacen nada. El diálogo y el widget de fuentes siguen disponibles si quieres mostrar el selector de fuentes:
+`getFontsDownloadMethod()` y `getDeleteFontsMethod()` están **deprecated** y no realizan ninguna acción. El diálogo y el widget de fuentes siguen estando disponibles si deseas mostrar el selector de fuentes:
 
 ```dart
 Widget dialog = quran.getFontsDownloadDialog(
@@ -28,7 +28,7 @@ Widget dialog = quran.getFontsDownloadDialog(
 Widget picker = quran.getFontsDownloadWidget(context, languageCode: 'ar');
 ```
 
-Estilos de texto listos que usan las fuentes incluidas:
+Estilos de texto predefinidos que utilizan las fuentes incluidas:
 
 ```dart
 QuranLibrary().hafsStyle;   // Uthmanic Hafs: renders all Qur'anic marks correctly

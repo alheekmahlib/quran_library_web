@@ -1,14 +1,14 @@
 ---
-title: "فونٹس اور متن کے اسٹائلز"
-order: 17
+title: "فونٹس اور ٹیکسٹ اسٹائلز {#Fonts & Text Styles}"
+order: 18
 anchor: "fonts--text-styles"
-version: "5.2.0"
-sourceHash: "a9a5a501d6cd"
+version: "6.0.0"
+sourceHash: "a26467ca6b07"
 machine: true
 ---
 <!-- ترجمة آلية للأصل الإنجليزي بـ scripts/translate.mjs. بعد مراجعتها غيّر machine إلى false. -->
 
-مصحف کے فونٹس (تجوید کے ساتھ QPC v4) **پیکیج میں شامل ہیں**۔ کچھ بھی ڈاؤن لوڈ کرنے کی ضرورت نہیں، اور مصحف فوراً آف لائن کام کرتا ہے۔
+حفص مصحف فونٹس (Tajweed کے ساتھ QPC v4) **پیکیج کے ساتھ شامل ہیں**۔ کچھ بھی ڈاؤن لوڈ کرنے کی ضرورت نہیں ہے، اور مصحف فوری طور پر آف لائن کام کرتا ہے۔ دیگر روایتیں ضرورت پڑنے پر ڈاؤن لوڈ کی جاتی ہیں (دیکھیں [Riwayat](../riwayat/))۔
 
 ```dart
 final quran = QuranLibrary();
@@ -18,7 +18,7 @@ await quran.switchFontType(fontIndex: 0);
 quran.isFontsDownloaded;                     // fonts are ready to render
 ```
 
-`getFontsDownloadMethod()` اور `getDeleteFontsMethod()` **متروک** ہیں اور کچھ نہیں کرتے۔ اگر آپ فونٹ چننے کا آپشن دکھانا چاہیں تو فونٹ ڈائیلاگ اور ویجٹ اب بھی دستیاب ہیں:
+`getFontsDownloadMethod()` اور `getDeleteFontsMethod()` اب **استعمال کے قابل نہیں (deprecated)** ہیں اور یہ کچھ نہیں کرتے۔ اگر آپ فونٹ منتخب کرنے والا ڈائیلاگ دکھانا چاہتے ہیں تو فونٹ ڈائیلاگ اور ویجٹ اب بھی دستیاب ہیں:
 
 ```dart
 Widget dialog = quran.getFontsDownloadDialog(
@@ -28,7 +28,7 @@ Widget dialog = quran.getFontsDownloadDialog(
 Widget picker = quran.getFontsDownloadWidget(context, languageCode: 'ar');
 ```
 
-پیکیج میں شامل فونٹس استعمال کرنے والے تیار متن کے اسٹائلز:
+تیار شدہ ٹیکسٹ اسٹائلز جو شامل فونٹس کا استعمال کرتے ہیں:
 
 ```dart
 QuranLibrary().hafsStyle;   // Uthmanic Hafs: renders all Qur'anic marks correctly

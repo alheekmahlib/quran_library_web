@@ -1,11 +1,11 @@
 ---
 title: "Bookmarks"
-order: 11
+order: 12
 anchor: "bookmarks"
-version: "5.2.0"
+version: "6.0.3"
 sourceHash: "685708bf9c32"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 6.0.3 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 Bookmarks are **grouped by color code**. The defaults are yellow (`0xAAFFD354`), red (`0xAAF36077`), and green (`0xAA00CD00`). They are saved automatically.
 

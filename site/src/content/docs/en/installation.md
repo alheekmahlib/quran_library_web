@@ -2,16 +2,16 @@
 title: "Installation"
 order: 2
 anchor: "installation"
-version: "5.2.0"
-sourceHash: "11c5fd53a6cd"
+version: "6.0.3"
+sourceHash: "8199f1e09460"
 ---
-<!-- مولَّد من README quran_library 5.2.0 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
+<!-- مولَّد من README quran_library 6.0.3 بـ scripts/sync-package.mjs — لا تعدّله هنا -->
 
 Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  quran_library: ^5.2.0
+  quran_library: ^6.0.3
 ```
 
 Then import it:
